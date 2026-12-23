@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>1MSO · Mol*</title>
+<link rel="stylesheet" href="/molstar.css">
+<style>body{margin:0;font:14px system-ui;color:#355c4b}#view{position:absolute;inset:0}#status{position:absolute;top:45%;width:100%;text-align:center;background:white;padding:12px 0} </style>
+</head><body><div id="view"></div><div id="status" role="status">Loading experimental coordinates…</div>
+<script src="/molstar.js"></script>
+<script>
+async function render(){
+  if(!document.createElement('canvas').getContext('webgl2')) throw Error('WebGL unavailable');
+  const viewer=await molstar.Viewer.create('view',{
+    layoutIsExpanded:false, layoutShowControls:true, layoutShowLeftPanel:false,
+    layoutShowRightPanel:false, layoutShowLog:false, layoutShowSequence:true,
+    viewportShowExpand:false, viewportShowControls:true, viewportShowAnimation:false
+  });
+  await viewer.loadStructureFromUrl('/assets/1mso.cif','mmcif',false,{assemblyId:'deposited'});
+  if(!viewer.plugin.managers.structure.hierarchy.current.structures.length) throw Error('Missing model');
+  document.getElementById('status').remove();
+  document.body.dataset.ready='true';
+}
+render().catch(error=>{
+  console.error(error);
+  document.getElementById('status').innerHTML='3D rendering unavailable. <a target="_blank" href="https://www.rcsb.org/3d-view/1MSO">View 1MSO at RCSB</a>';
+});
+</script></body></html>
