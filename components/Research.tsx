@@ -62,7 +62,11 @@ export default function Research({item,view,change,close}:{item:Entity;view:stri
   const current=lists[active];
   const saved=new Set(current.items.map(i=>i.id));
   useEffect(()=>{
-    if(view){dialog.current?.showModal();dialog.current?.scrollTo(0,0)}
+    if(view){
+      dialog.current?.showModal();
+      dialog.current?.scrollTo(0,0);
+      if(view==="papers")dialog.current?.querySelector<HTMLInputElement>('input[type="search"]')?.focus({preventScroll:true});
+    }
     else dialog.current?.close();
     setMessage("");
   },[view]);
@@ -118,7 +122,7 @@ export default function Research({item,view,change,close}:{item:Entity;view:stri
       <button disabled={busy||saved.has(item.id)} onClick={()=>save({id:item.id,title:item.name,type:item.type,note:""})}>{saved.has(item.id)?"Saved":"Save "+item.name}</button>
     </div>
     <small>{account?"Cloud · "+account.email:"Guest session · Refresh clears guest items. Sign in under Collections for cloud storage."}</small>
-    <div role="status" className="notice">{busy?"Working…":message}</div>
+    <div role="status" className="notice" aria-atomic="true">{busy?"Working…":message}</div>
     {view==="papers"&&<Papers key={item.id} item={item} save={save} saved={saved} busy={busy}/>}
     {view==="saved"&&<>
       {configured&&(account?<div className="bar">

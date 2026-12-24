@@ -19,7 +19,7 @@ async function call(path:string,method:string,token?:string,body?:unknown){
   return response.status===204?null:response.json();
 }
 export async function authenticate(email:string,password:string,signup:boolean){
-  const result=await call(signup?"/auth/v1/signup":"/auth/v1/token?grant_type=password","POST",undefined,{email,password});
+  const result=await call(signup?"/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+"/"):"/auth/v1/token?grant_type=password","POST",undefined,{email,password});
   if(!result.access_token)return null;
   return {email,token:String(result.access_token),revision:0};
 }

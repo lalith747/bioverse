@@ -124,3 +124,35 @@ test("cloud storage lifecycle using isolated API fixtures",async({page})=>{
   await expect(page.locator(".research .paper")).toHaveCount(1);
   expect(row?.revision).toBe(2);
 });
+
+test("mobile focus containment, Escape and responsive anatomy delivery",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base);
+  await page.waitForLoadState("networkidle");
+  const image=page.locator(".frame img");
+  await expect.poll(()=>image.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+  const bytes=await image.evaluate((img:HTMLImageElement)=>{
+    const resource=performance.getEntriesByName(img.currentSrc)[0] as PerformanceResourceTiming;
+    return resource?.encodedBodySize;
+  });
+  console.log("Mobile anatomy preview bytes",bytes);
+  expect(bytes).toBeGreaterThan(0);
+  expect(bytes).toBeLessThan(1000000);
+  await page.getByLabel("Zoom in").click();
+  await expect(image).toHaveAttribute("src","/assets/Blausen_0698_PancreasAnatomy.png");
+  const menu=page.getByLabel("Open navigation");
+  await menu.click();
+  const close=page.locator("nav .close");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.locator("nav a").last()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  const papers=page.locator("header").getByText("Literature");
+  await papers.click();
+  await expect(page.getByLabel("Literature keywords or PMID")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(papers).toBeFocused();
+});

@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {byId,edges,records,search,sources,type Entity} from "../data/atlas";
 import {proteins} from "../data/proteins";
 import dynamic from "next/dynamic";
+import {getImageProps} from "next/image";
 const Pathway=dynamic(()=>import("./Pathway"),{loading:()=> <p role="status">Loading pathway…</p>});
 const Research=dynamic(()=>import("./Research"),{ssr:false,loading:()=> <p role="status">Opening workspace…</p>});
 
@@ -41,6 +42,11 @@ function Plate({id}:{id:PlateId}){
   const plate=plates[id];
   const [zoom,setZoom]=useState(100);
   const [failed,setFailed]=useState(false);
+  const [original,setOriginal]=useState(false);
+  const preview=id==="pancreas"&&zoom===100&&!original;
+  const image={src:"/assets/"+plate.file,alt:plate.alt};
+  const imageProps=preview?getImageProps({...image,width:1600,height:1600,
+    loading:"eager",fetchPriority:"high",sizes:"(max-width: 900px) 96vw, 55vw"}).props:image;
   const [marker,setMarker]=useState("");
   const frame=useRef<HTMLDivElement>(null);
   useEffect(()=>{
@@ -55,7 +61,7 @@ function Plate({id}:{id:PlateId}){
       <button aria-label="Zoom in" disabled={zoom>=300} onClick={()=>setZoom(zoom+25)}>+</button>
     </div>
     <div className="frame" ref={frame} tabIndex={0} aria-label="Scrollable atlas image">
-      {failed?<p>Image unavailable. <a href={plate.source}>Open original ↗</a></p>:<img draggable={false} onError={()=>setFailed(true)} style={{width:zoom+"%",height:zoom+"%"}} src={"/assets/"+plate.file} alt={plate.alt}/>}
+      {failed?<p>Image unavailable. <a href={plate.source}>Open original ↗</a></p>:<img {...imageProps} draggable={false} onError={()=>preview?setOriginal(true):setFailed(true)} style={{width:zoom+"%",height:zoom+"%"}}/>}
     </div>
     <figcaption><a href={plate.source} target="_blank" rel="noreferrer">{plate.credit} ↗</a> · <a href={"https://creativecommons.org/licenses/"+(id==="pancreas"?"by":"by-sa")+"/3.0/"} target="_blank" rel="noreferrer">{id==="pancreas"?"CC BY 3.0":"CC BY-SA 3.0"}</a></figcaption>
     {id==="islet"&&<div className="markers">
@@ -172,11 +178,17 @@ export default function Explorer({sequence}:{sequence:string}){
   useEffect(()=>{
     const update=()=>{
       const key=location.hash.slice(1);
+      const callback=new URLSearchParams(key);
+      if(callback.has("access_token")||callback.has("error_description")){
+        history.replaceState(null,"",location.pathname);
+        openResearch("saved");
+        return;
+      }
       setId(byId.has(key)?key:"pancreas");
       setPanel("");setResearch("");dialog.current?.close();
     };
     const keyboard=(e:KeyboardEvent)=>{
-      if((e.metaKey||e.ctrlKey)&&e.key==="k"&&!document.querySelector("dialog[open]")){e.preventDefault();dialog.current?.showModal()}
+      if((e.metaKey||e.ctrlKey)&&e.key==="k"&&!document.querySelector("dialog[open]")){e.preventDefault();setPanel("");dialog.current?.showModal()}
       if(e.key==="Escape")setPanel("");
     };
     update();window.addEventListener("hashchange",update);window.addEventListener("keydown",keyboard);
@@ -213,12 +225,12 @@ export default function Explorer({sequence}:{sequence:string}){
   const parent=id==="1ir3"||id==="1irk"?"insr":stages.includes(id)?stages[stages.indexOf(id)-1]:"signal";
   return <div className="shell">
     <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus()}}>Skip to atlas</a>
-    <header><button id="show-tree" className="mobile" onClick={()=>setPanel("tree")} aria-label="Open navigation">☰</button>
+    <header><button id="show-tree" aria-controls="atlas-tree" aria-expanded={panel==="tree"} className="mobile" onClick={()=>setPanel("tree")} aria-label="Open navigation">☰</button>
       <a href="#pancreas" className="brand"><span>✳</span> BioVerse</a>
       <button className="search" onClick={()=>dialog.current?.showModal()}><span>Search<span className="desktop"> atlas</span></span> <kbd>⌘ K</kbd></button>
       <div className="research-actions"><button onClick={()=>openResearch("papers")}>Literature</button><button onClick={()=>openResearch("saved")}>Collections</button></div>
     </header>
-    <div className="crumb">
+    <div className="crumb" role="navigation" aria-label="Atlas history">
       <button className="desktop" aria-expanded={left} aria-label="Toggle navigation" onClick={()=>setLeft(!left)}>◧</button>
       <button aria-label="Back" onClick={()=>history.back()}>←</button><button aria-label="Forward" onClick={()=>history.forward()}>→</button>
       <a href="#pancreas">Atlas</a>{parent&&<><span> / </span><a href={"#"+parent}>{label(parent)}</a></>}<span> / </span><strong>{label(id)}</strong>
@@ -226,7 +238,7 @@ export default function Explorer({sequence}:{sequence:string}){
     </div>
     <div className="workspace">
       {panel&&<button className="shade mobile" tabIndex={-1} aria-label="Close panel" onClick={()=>setPanel("")}/>}
-      <nav aria-label="Biological navigation" className={(left?"":"collapsed ")+(panel==="tree"?"open":"")}>
+      <nav id="atlas-tree" aria-label="Biological navigation" className={(left?"":"collapsed ")+(panel==="tree"?"open":"")}>
         <button className="mobile close" onClick={()=>setPanel("")}>Close ×</button>
         {groups.map(([group,...ids])=><section key={group}><h3>{group}</h3>{ids.map(key=>
           <a key={key} aria-current={id===key?"page":undefined} onClick={()=>setPanel("")} href={"#"+key}>{label(key)}</a>)}</section>)}
@@ -234,11 +246,11 @@ export default function Explorer({sequence}:{sequence:string}){
       <main key={id} id="content" tabIndex={-1}>
         <div className="title"><small>{item.type}　/　<i>{item.organism}</i></small><h1 tabIndex={-1}>{item.name}</h1></div>
         <Visual item={item} sequence={sequence}/>
-        <footer><button id="show-context" className="mobile" onClick={()=>setPanel("context")}>Evidence & details</button>
+        <footer><button id="show-context" aria-controls="atlas-context" aria-expanded={panel==="context"} className="mobile" onClick={()=>setPanel("context")}>Evidence & details</button>
           <a className="next" href={"#"+(stages.includes(id)?next||"pancreas":"signal")}>{stages.includes(id)?next?label(next):"Pancreas":"Insulin signalling"}　→</a>
         </footer>
       </main>
-      <aside key={"context"+id} className={(right?"":"collapsed ")+(panel==="context"?"open":"")}>
+      <aside id="atlas-context" aria-label="Evidence and details" key={"context"+id} className={(right?"":"collapsed ")+(panel==="context"?"open":"")}>
         <button className="mobile close" onClick={()=>setPanel("")}>Close ×</button>
         <h3>Overview</h3><h2>{item.name}</h2><p>{item.summary}</p><p>{item.detail}</p>
         <section><h3>Evidence & sources</h3>

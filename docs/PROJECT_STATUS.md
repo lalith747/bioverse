@@ -6,7 +6,7 @@ Use Literature for Europe PMC retrieval or Collections for named lists, notes an
 
 Supabase BioVerse in Mumbai runs the private research_libraries table. Vercel production requires NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Never use an admin key. Use the migration in supabase/migrations on an empty project. Run the isolation SQL only on a test database. Configure the Auth site URL for production confirmation links and review the provider's mail limits before opening registration widely. The source archive excludes accounts, sessions and personal notes. Use Export JSON inside each account for private data portability.
 
-The Actions suites cover identifier ranking, licensed abstracts, live PMID lookup, library round trips, keyboard navigation, mobile widths and conditional loading. The cloud UI conflict test mocks Auth and PostgREST. Database ownership and optimistic writes were verified separately in a rolled-back transaction. No user confirmation email was sent. See Actions for run-specific results.
+The opening illustration uses a responsive Next.js preview with original PNG on zoom or preview failure. The Actions suites cover identifier ranking, licensed abstracts, live PMID lookup, library round trips, keyboard navigation, mobile widths and conditional loading. The cloud UI conflict test mocks Auth and PostgREST. Database ownership and optimistic writes were verified separately in a rolled-back transaction. No user confirmation email was sent. See Actions for run-specific results.
 
 ## Milestone 4 · Molecular workbench
 
