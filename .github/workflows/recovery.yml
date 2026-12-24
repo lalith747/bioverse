@@ -19,6 +19,7 @@ jobs:
           node-version: 24
       - name: Assemble source and full Git history
         run: |
+          test -s docs/PILOT.md
           mkdir -p recovery/source
           git archive HEAD | tar -x -C recovery/source
           git bundle create recovery/bioverse.bundle --all

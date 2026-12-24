@@ -1,5 +1,11 @@
 # BioVerse | 24 December 2026
 
+## Milestone 7 · Pilot readiness
+
+[Validation packet and sign-in checklist](PILOT.md) · [Cloud verification](https://github.com/lalith747/bioverse/actions/runs/51540545216) · [Production browser suite](https://github.com/lalith747/bioverse/actions/runs/51540545384)
+
+The pilot includes passwordless email links, server verification of the returned identity and explicit library opening. The first live signup verified the mailbox and exposed a localhost redirect. Verify the production return before relying on emailed access. Independent review, observed learner sessions and physical devices remain open.
+
 ## Milestone 6 · Review and validation
 
 Read the [review and measurements](REVIEW.md) and [post-MVP roadmap](ROADMAP.md). The public build includes the receptor mapping, pathway state retention, search ranking, accessibility and deep-link fixes. Production measurements run in review.yml. The recovery workflow tests the deployed version and verifies a restored bundle. Drive holds a separate source snapshot. No account data is included.

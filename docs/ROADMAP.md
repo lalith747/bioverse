@@ -2,6 +2,8 @@
 
 24 December 2026 · Proposed priorities for the human pancreas atlas. Review after each gate. No participant recruitment, spending or new data collection is scheduled.
 
+See the [Milestone 7 pilot packet](PILOT.md) for tasks, evidence and outstanding validation.
+
 ## 1 · Validate the existing journey
 
 **Question** Can learners independently move between tissue, protein and structure without confusing evidence types?
