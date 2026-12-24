@@ -1,0 +1,20 @@
+name: Check experimental INSR coordinates
+on:
+  push:
+    paths: ['.github/workflows/structures.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Audit deposited kinase domains
+        run: |
+          for id in 1IR3 1IRK; do
+            curl -fLsS --retry 3 "https://files.rcsb.org/download/$id.cif" -o "$id.cif"
+            sha256sum "$id.cif"
+            grep -E '^(_entity.pdbx_mutation|_refine.ls_d_res_high|_citation.pdbx_database_id|_entity_poly.pdbx_strand_id|_struct_ref_seq_dif|.*ENGINEERED MUTATION)' "$id.cif" | head -32
+            grep -E '^(HETATM|ATOM)' "$id.cif" | awk '$4=="CA" && ($17==1162 || $17==1163) || $6=="ANP" && $4=="P1"' | head
+          done
