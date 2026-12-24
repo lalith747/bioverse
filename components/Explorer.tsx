@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {byId,edges,records,search,sources,type Entity} from "../data/atlas";
 import {proteins} from "../data/proteins";
-import {Journey,Trail,Diagram} from "./Journey";
+import {Journey,Trail} from "./Journey";
 import dynamic from "next/dynamic";
 import {getImageProps} from "next/image";
 const Pathway=dynamic(()=>import("./Pathway"),{loading:()=> <p role="status">Loading pathway…</p>});
@@ -19,6 +19,12 @@ const stages=["pancreas","tissue","islet","beta","ins","insulin","1mso","signal"
 const names:Record<string,string>={"1irk":"1IRK · Inactive","1ir3":"1IR3 · Active",beta:"Beta cell",ins:"INS gene",insulin:"Insulin protein","1mso":"1MSO structure"};
 const label=(id:string)=>names[id]??byId.get(id)!.name;
 const plates = {
+  body:{
+    title:"Human anatomy · Anterior view",file:"body-location.png",
+    alt:"Medical illustration of a human torso showing the pancreas in gold below the stomach, beside the liver.",
+    credit:"BruceBlaus · Pancreas Location",source:sources.location[1],
+    note:"Find the gold pancreas beneath the stomach. Follow it into the organ view to see its head, tail and ducts."
+  },
   pancreas: {
     title:"Anatomical plate", file:"Blausen_0698_PancreasAnatomy.png",
     alt:"Labelled pancreas, ducts, duodenum and tail",
@@ -64,7 +70,7 @@ function Plate({id}:{id:PlateId}){
     <div className="frame" ref={frame} tabIndex={0} aria-label="Scrollable atlas image">
       {failed?<p>Image unavailable. <a href={plate.source}>Open original ↗</a></p>:<img {...imageProps} draggable={false} onError={()=>preview?setOriginal(true):setFailed(true)} style={{width:zoom+"%",height:zoom+"%"}}/>}
     </div>
-    <figcaption><a href={plate.source} target="_blank" rel="noreferrer">{plate.credit} ↗</a> · <a href={"https://creativecommons.org/licenses/"+(id==="pancreas"?"by":"by-sa")+"/3.0/"} target="_blank" rel="noreferrer">{id==="pancreas"?"CC BY 3.0":"CC BY-SA 3.0"}</a></figcaption>
+    <figcaption><a href={plate.source} target="_blank" rel="noreferrer">{plate.credit} ↗</a> · {id==="body"?<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>:<a href={"https://creativecommons.org/licenses/"+(id==="pancreas"?"by":"by-sa")+"/3.0/"} target="_blank" rel="noreferrer">{id==="pancreas"?"CC BY 3.0":"CC BY-SA 3.0"}</a>}</figcaption>
     {id==="islet"&&<div className="markers">
       <button aria-pressed={marker==="beta"} onClick={()=>setMarker("beta")}>Blue · Insulin</button>
       <button aria-pressed={marker==="alpha"} onClick={()=>setMarker("alpha")}>Red · Glucagon</button>
@@ -73,6 +79,18 @@ function Plate({id}:{id:PlateId}){
       {marker==="beta"?<>Blue staining marks insulin in beta cells. They release insulin as glucose rises. <a href="#beta">Explore secretion →</a></>:
        marker==="alpha"?<>Red staining marks glucagon in alpha cells. Glucagon helps raise circulating glucose by acting on the liver. <a href="https://openstax.org/books/anatomy-and-physiology/pages/17-9-the-endocrine-pancreas" target="_blank" rel="noreferrer">OpenStax ↗</a></>:plate.note}
     </div>
+  </figure>
+}
+function Microscopy(){
+  const [full,setFull]=useState(false);
+  const [failed,setFailed]=useState(false);
+  return <figure className="micro">
+    <div className="toolbar"><span>Human pancreas · Electron microscopy</span><button aria-pressed={full} onClick={()=>setFull(!full)}>{full?"β cell detail":"Full figure"}</button></div>
+    {failed?<a href={sources.nanotomy[1]}>Open figure in the paper ↗</a>:full?
+      <div className="frame"><img src="/assets/human-em.png" alt="Figure 1 shows human pancreatic islets, secretory cells and granules at progressively higher magnification." style={{width:"100%",height:"100%"}}/></div>:
+      <div className="micro-detail"><img src="/assets/human-em.png" onError={()=>setFailed(true)} alt="Electron micrograph of the human beta cell from figure 1c, showing secretory granules with dense centres and lighter halos."/></div>}
+    <figcaption><a href={sources.nanotomy[1]} target="_blank" rel="noreferrer">de Boer et al. · Nature Communications (2020) ↗</a> · {full?"Fig. 1":"Fig. 1c · β panel detail"} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
+    <div className="plate-note">Look for the dense centres of the granules and the lighter space around them. Compare the β column with the other cell types in the full figure.</div>
   </figure>
 }
 function Secretion(){
@@ -84,6 +102,8 @@ function Secretion(){
   ];
   const [selected,setSelected]=useState(0);
   return <article><small>Educational schematic · Triggering pathway</small>
+    <a className="em-strip" href="#granule"><span><img alt="Electron microscopy sequence from islet tissue to individual secretory vesicles" src="/assets/human-em.png"/></span>
+      <small>Human pancreas · de Boer et al. · Fig. 1b detail · CC BY 4.0 · Explore granules →</small></a>
     <h2>How glucose triggers secretion</h2>
     {steps.map(([name,description],i)=><div key={name} className="phase">
       <button aria-expanded={selected===i} onClick={()=>setSelected(i)}>{i+1}　{name}</button>
@@ -95,7 +115,8 @@ function Secretion(){
 }
 function Visual({item,sequence}:{item:Entity,sequence:string}){
   const {id}=item;
-  if(id==="body"||id==="granule")return <Diagram body={id==="body"}/>;
+  if(id==="body")return <Plate id="body"/>;
+  if(id==="granule")return <Microscopy/>;
   if(id==="beta")return <Secretion/>;
   if(id==="pancreas"||id==="tissue"||id==="islet")return <Plate id={id}/>;
   if(item.type==="Molecular structure"){

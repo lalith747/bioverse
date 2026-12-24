@@ -30,7 +30,7 @@ jobs:
           test "$(git -C restored rev-parse HEAD)" = "$GITHUB_SHA"
           curl -fsSL --retry 3 https://bioverse-inky.vercel.app/assets/human-islet.jpg -o recovery/source/public/assets/human-islet.jpg
           echo 'c884d920493b4fffb58361717d1fd85fb3913b34d7f950429147877c9c7e8d51  recovery/source/public/assets/human-islet.jpg' | sha256sum --check
-          (cd recovery/source && node scripts/structures.mjs)
+          (cd recovery/source && node scripts/structures.mjs && node scripts/plates.mjs)
           git rev-parse HEAD > recovery/REVISION
           cd recovery
           find source bioverse.bundle REVISION -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
@@ -46,8 +46,8 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install chromium --only-shell
           for attempt in {1..30}; do
-            if curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx '8a'; then break; fi
+            if curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx '8b'; then break; fi
             sleep 5
           done
-          curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx '8a'
+          curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx '8b'
           ATLAS_URL=https://bioverse-inky.vercel.app/ npx playwright test --config playwright.config.ts --workers=1 --reporter=list

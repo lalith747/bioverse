@@ -42,3 +42,28 @@ test("rejected token and passwordless retry",async({page})=>{
   await page.getByRole("button",{name:"Email me a link"}).click();
   await expect(page.getByText(/Check your inbox/)).toBeVisible();
 });
+
+test("signup uses the production return and waits for confirmation",async({page})=>{
+  test.skip(!process.env.ATLAS_URL);
+  let mode=0;
+  await page.route("https://*.supabase.co/**",r=>{
+    const req=r.request(),url=new URL(req.url());
+    expect(url.pathname).toBe("/auth/v1/signup");
+    expect(url.searchParams.get("redirect_to")).toBe(base);
+    expect(req.method()).toBe("POST");
+    expect(req.postDataJSON().email).toBe("member@example.invalid");
+    return r.fulfill([{status:500,json:{}},{status:429,json:{}},{status:200,json:{}}][mode++]);
+  });
+  await page.goto(base);
+  await page.locator("header").getByText("Collections").click();
+  await page.getByText("Sign in or create an account").click();
+  await page.getByLabel("Email",{exact:true}).fill("member@example.invalid");
+  await page.getByLabel("Password",{exact:true}).fill("fixture-only-12345");
+  for(const msg of [/Email delivery is unavailable/,/Too many requests/,/newest confirmation link/]){
+    await page.getByRole("button",{name:"Create account",exact:true}).click();
+    await expect(page.locator(".notice")).toHaveText(msg);
+  }
+  await expect(page.getByLabel("Password",{exact:true})).toHaveValue("");
+  await expect(page.getByText(/Guest session/)).toBeVisible();
+  await expect(page.getByText("Sign out",{exact:true})).toHaveCount(0);
+});

@@ -11,11 +11,15 @@ for(const width of [390,1440]){
     await expect(ruler.locator("[aria-current]")).toHaveAccessibleName("Organ");
     await page.locator(".start-body").click();
     await expect(page.locator("h1")).toHaveText("Human body");
+    await expect.poll(()=>page.locator("main .frame img").evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBe(600);
     await page.keyboard.press("ArrowRight");
     await expect(page.locator("h1")).toHaveText("Pancreas");
     await ruler.getByLabel("Organelle",{exact:true}).click();
     await expect(page.locator(".units b")).toHaveText("nm");
     await expect(page.locator("h1")).toHaveText("Insulin granule");
+    await expect.poll(()=>page.locator(".micro-detail img").evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBe(1470);
+    await page.getByText("Full figure",{exact:true}).click();
+    await expect(page.locator(".micro .frame img")).toBeVisible();
     await ruler.hover();
     await page.mouse.wheel(0,140);
     await expect(page.locator("h1")).toHaveText("INS");

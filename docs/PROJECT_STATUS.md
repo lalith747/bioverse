@@ -1,5 +1,13 @@
 # BioVerse | 24 December 2026
 
+## Milestone 8 · Multiscale explorer, Phase 1
+
+Open [Body](https://bioverse-inky.vercel.app/#body) or start the guided tour. The original Next links remain available. The eight ruler levels cover twelve stops in data/journey.json. Tissue includes a separate islet field. The granule-to-gene jump traces biosynthesis. The switch from 1MSO to INSR changes molecules and tissue context. Units indicate the scale being discussed. They cannot calibrate an illustration, a gene sequence or the viewer camera.
+
+The ruler supports wheel and two-finger gestures. Arrow keys step through stops. Space controls playback outside interactive controls. Escape ends the tour. GSAP is loaded on demand. The motion switch and system preference allow immediate scene changes. Body and granule stops use [credited source images](SCIENCE.md). The next visual phase requires approval.
+
+For public email, keep confirmation enabled. The sender must be verified in Brevo and a dedicated SMTP credential configured in Supabase before declaring non-team delivery ready. Never place credentials in this repository or the browser bundle. Verify a non-team registration, redirect, library read and logout before opening enrollment.
+
 ## Milestone 7 · Pilot readiness
 
 [Validation packet and sign-in checklist](PILOT.md) · [Cloud verification](https://github.com/lalith747/bioverse/actions/runs/51540545216) · [Production browser suite](https://github.com/lalith747/bioverse/actions/runs/51540545384)

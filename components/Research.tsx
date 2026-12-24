@@ -180,10 +180,10 @@ export default function Research({item,view,change,close,link,clearLink}:{link?:
             const user=await authenticate(email,String(data.get("password")),action==="signup");
             form.reset();
             if(user){await connect(user);clearLink()}
-            else setMessage("Check your email to confirm the account, then return here to sign in.");
+            else setMessage("Check your inbox and spam folder. Open the newest confirmation link, verify the address shown, then choose Open my private library. If you already have an account, sign in.");
           });
         }}>
-          <p>During the pilot, email delivery is limited to project team members. An email link also works without a password and can create an account.</p>
+          <p>Choose Create account to register with a password, or Email me a link for passwordless access. Delivery depends on the sender’s current limits.</p>
           <input required type="email" name="email" autoComplete="email" placeholder="Email" aria-label="Email"/>
           <input required type="password" minLength={8} name="password" autoComplete="current-password" placeholder="Password · 8+ characters" aria-label="Password"/>
           <div className="bar"><button disabled={busy}>Sign in</button><button value="signup" disabled={busy}>Create account</button><button disabled={busy} value="link" formNoValidate>Email me a link</button></div>

@@ -17,6 +17,7 @@ async function call(path:string,method:string,token?:string,body?:unknown){
   if(response.status===429)throw Error("Too many requests. Please try again later.");
   if(!response.ok&&path.startsWith("/auth")){
     const problem=await response.json().catch(()=>({}));
+    if(response.status>=500&&/\/(signup|otp|resend)\?/.test(path))throw Error("Email delivery is unavailable. Wait a few minutes before trying again. You can keep exploring as a guest.");
     if(problem.error_code==="email_not_confirmed")throw Error("Confirm your email first. You can request a new email link below.");
     if(problem.error_code==="email_address_not_authorized")throw Error("Email delivery is limited to project team members during this pilot.");
     if(problem.error_code==="weak_password")throw Error("Choose a stronger password with at least eight characters.");

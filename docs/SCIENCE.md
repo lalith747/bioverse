@@ -39,3 +39,9 @@ Both receptor structures are isolated kinase constructs. The site control focuse
 ## Literature retrieval
 
 The Next.js server queries the [Europe PMC REST service](https://europepmc.org/RestfulWebService) for up to eight relevance-ranked MED records. Keywords match titles and abstracts. A numeric PMID selects one record. The open access filter restricts the result set. Abstracts are displayed only with explicit CC BY or CC0 labels. Links point to PubMed. A paper matching a keyword is a discovery result, independent of the curated evidence graph. Publication saves retain citation metadata and the PMID, excluding abstract text. Responses include retrieval date and may be cached at the edge.
+
+## Multiscale plates · 24 December 2026
+
+- BruceBlaus, [Pancreas Location](https://commons.wikimedia.org/wiki/File:Pancreas_Location.png), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Original labelled medical illustration, unmodified. The adjacent pancreatic organ plate uses the separately credited Blausen 0698 image.
+- P. de Boer et al., [Large-scale electron microscopy database for human type 1 diabetes](https://doi.org/10.1038/s41467-020-16287-5), Nature Communications 11, 2475 (2020), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The page displays details of Fig. 1b and the β-cell column of Fig. 1c through a viewport. The complete figure remains available. Distinct samples cannot be registered as one continuous optical zoom.
+- [Insulin granule dynamics](https://pubmed.ncbi.nlm.nih.gov/12879249/) supports the approximate 300 nm example. [Human beta cell identity](https://pmc.ncbi.nlm.nih.gov/articles/PMC5440564/) provides cell scale context. These typical values do not measure individual specimens.

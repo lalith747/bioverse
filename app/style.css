@@ -189,11 +189,8 @@ dialog select,.research input:not([type=checkbox]),textarea{border:1px solid #94
 .ruler a:focus-visible,.flight button:focus-visible{outline:2px solid #ffca88;outline-offset:-3px}
 .start-body{display:flex;justify-content:space-between;align-items:center;gap:8px;font:clamp(17px,1.45vw,24px) Georgia,serif;color:#164d45;background:linear-gradient(105deg,#e1f3ed,#f4f5e9);padding:14px 5%;flex-wrap:wrap}
 .start-body span{font:600 12px system-ui}
-.diagram{background:#112633;border-radius:14px;justify-content:center;min-height:280px}
-.diagram svg{width:100%;max-height:58vh;flex:1}
-.diagram figcaption{color:#c3dbda;padding:10px}
 @media(max-width:1150px){
-.journey{grid-template-columns:62px minmax(0,1fr)}
+.journey{grid-template-columns:72px minmax(0,1fr)}
 .ruler a{padding-left:5px;font-size:11px}
 .flightbar{padding:6px;gap:2px;font-size:12px}
 .flight button{padding:5px 7px}
@@ -215,3 +212,14 @@ dialog select,.research input:not([type=checkbox]),textarea{border:1px solid #94
 .journey .pathway select{min-width:0;max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){.ruler a{transition:none}}
+
+.micro .toolbar{flex-wrap:wrap}
+.micro .toolbar button{font-size:13px;text-decoration:underline}
+.micro-detail,.em-strip span{position:relative;display:block;overflow:hidden}
+.micro-detail{width:min(100%,420px,44vh);aspect-ratio:1;margin:auto;border-radius:8px;flex:none}
+.micro-detail img,.em-strip img{position:absolute;max-width:none;height:auto;display:block}
+.micro-detail img{width:612%;top:-357%;left:-103%}
+.em-strip{display:block;margin-top:12px}
+.em-strip span{aspect-ratio:4.6;background:#fff}
+.em-strip img{width:100%;left:0;top:-141%}
+.em-strip small{display:block;margin-top:6px}

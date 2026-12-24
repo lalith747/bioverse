@@ -45,7 +45,7 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
     if(i<0){setPlay(false);setTour(false)}
     if(end)setPlay(false);
     if(old===i||still||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const view=root.current?.querySelector("main");
+    const view=root.current?.querySelector(stop?.level==="Atoms"||!stop?"main .title":"main .frame,main article,main .micro");
     if(!view)return;
     let live=true;
     let cleanup=()=>{};
@@ -88,7 +88,7 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
       if(Math.abs(delta)>=75&&now>lock.current){lock.current=now+800;delta=0;step(d)}
     }
     const gap=(e:TouchEvent)=>Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);
-    function start(e:TouchEvent){dist=e.touches.length===2&&(e.target as Element).closest(".ruler,.diagram,.frame")?gap(e):0}
+    function start(e:TouchEvent){dist=e.touches.length===2&&(e.target as Element).closest(".ruler,.micro,.frame")?gap(e):0}
     function move(e:TouchEvent){
       if(!stop||!dist||e.touches.length!==2)return;
       const ratio=gap(e)/dist;
@@ -146,31 +146,3 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
   </div>
 }
 
-export function Diagram({body}:{body:boolean}){
-  return <figure className="diagram">
-    <svg viewBox="0 0 500 380" role="img" aria-label={body?"Front view of the body with the pancreas highlighted in the upper abdomen":"Cross section through an insulin granule with a dense core and membrane"}>
-      <defs>
-        <radialGradient id="aura"><stop stopColor="#318f90" stopOpacity=".4"/><stop offset="1" stopColor="#112633" stopOpacity="0"/></radialGradient>
-        <linearGradient id="shell" x2="1" y2="1"><stop stopColor="#8fe4d9" stopOpacity=".55"/><stop offset=".5" stopColor="#4198a4" stopOpacity=".16"/><stop offset="1" stopColor="#75e4ca" stopOpacity=".42"/></linearGradient>
-        <radialGradient id="core" cx=".35" cy=".28" r=".8"><stop stopColor="#ffd38b"/><stop offset="1" stopColor="#d35d49"/></radialGradient>
-        <pattern id="mesh" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#509b99" opacity=".45"/></pattern>
-      </defs>
-      <rect width="500" height="380" fill="url(#mesh)"/><circle cx="214" cy="170" r="205" fill="url(#aura)"/>
-      {body?<g>
-        <path fill="url(#shell)" stroke="#86d7cd" d="M203 61 Q186 36 199 20 Q215 6 231 20 Q244 36 227 61 L228 68 Q239 76 259 78 Q271 81 274 103 L288 151 307 200 Q310 214 298 210 L277 171 256 119 249 151 257 192 Q261 212 251 250 L244 289 239 349 253 360 Q251 366 225 363 L214 224 205 363 Q179 366 177 360 L191 349 185 289 179 250 Q169 212 173 192 L181 151 174 119 153 171 132 210 Q120 214 123 200 L142 151 156 103 Q159 81 171 78 Q191 76 202 68Z"/>
-        <path d="M215 74V185 M179 97Q215 81 251 97 M181 110Q215 94 249 110 M183 123Q215 107 247 123 M185 136Q215 120 245 136" fill="none" stroke="#8ed6ca" opacity=".42"/>
-        <a href="#pancreas" aria-label="Explore the pancreas"><circle cx="215" cy="145" r="34" stroke="#fabb7d" fill="#ef9d58" fillOpacity=".1" strokeDasharray="2 5"/>
-        <path d="M195 143Q203 134 215 140L240 135Q238 145 216 147L203 154Q193 156 195 143" fill="url(#core)" stroke="#ffdcab"/>
-        <path d="M240 139L309 113H458" stroke="#f4b981" fill="none"/><text x="321" y="102" fill="#ffdbad" fontSize="19">Pancreas</text></a>
-      </g>:<g>
-        <circle cx="185" cy="191" r="130" stroke="#9bddd3" fill="url(#shell)" strokeWidth="3"/>
-        <circle cx="185" cy="191" r="123" stroke="#96e4d6" fill="none"/>
-        <circle cx="185" cy="191" r="81" fill="url(#core)"/>
-        {Array.from({length:108},(_,i)=><circle key={i} cx={185+Math.cos(i*2.4)*Math.sqrt(i)*7} cy={191+Math.sin(i*2.4)*Math.sqrt(i)*7} r={2+i%3} fill="#833d38" opacity=".4"/>)}
-        <path stroke="#b2e7df" fill="none" d="M283 105L330 77H465M247 202L324 245H465"/>
-        <g fill="#ddfff8" fontSize="18"><text x="336" y="66">Membrane</text><text x="336" y="235">Dense core</text></g>
-      </g>}
-    </svg>
-    <figcaption>BioVerse · Schematic · CC BY 4.0 · Not to scale</figcaption>
-  </figure>
-}
