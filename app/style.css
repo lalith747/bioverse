@@ -81,3 +81,17 @@ footer{font-size:13px;padding-inline:3%;position:sticky;bottom:0;background:var(
 .next{padding:11px;font-size:13px}
 .molecule{margin:0 2%;min-height:465px}
 }
+
+figure{min-height:440px}
+.plate-note{font-size:14px;line-height:1.45;min-height:3em}
+.plate-note a,.phase+p a{text-decoration:underline}
+.markers{display:flex;justify-content:center;gap:8px}
+.markers button,.phase button{padding:10px 14px;border:1px solid var(--line);background:white;border-radius:4px}
+.markers button:first-child{color:#294c86}
+.markers button:last-child{color:#973833}
+.markers button[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 -2px currentColor}
+.phase{margin-bottom:7px}
+.phase button{width:100%;text-align:left}
+.phase button[aria-expanded=true]{background:var(--green);color:white}
+.phase p{margin:0;padding:14px;background:#e5eee7}
+@media(max-width:600px){.toolbar,.markers button{font-size:12px}.toolbar button{padding-inline:5px}.plate-note{font-size:13px}}

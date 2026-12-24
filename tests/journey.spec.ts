@@ -23,6 +23,17 @@ for(const width of [1440,390]){
       if(await page.locator("figure").count()){
         await expect.poll(()=>page.locator("figure img").evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
       }
+      if(name==="Islet of Langerhans"){
+        await expect(page.locator("figure img")).toHaveJSProperty("naturalWidth",1600);
+        await page.getByText("Red · Glucagon").click();
+        await expect(page.locator(".plate-note")).toContainText("alpha cells");
+        await page.getByText("Blue · Insulin").click();
+        await expect(page.locator(".plate-note")).toContainText("beta cells");
+      }
+      if(name==="Pancreatic β cell"){
+        await page.getByText("Granule fusion").click();
+        await expect(page.locator(".phase p")).toContainText("release insulin");
+      }
       if(name==="Insulin") await expect(page.locator(".mature code")).toHaveCount(2);
     }
     const viewer=page.frameLocator("iframe");

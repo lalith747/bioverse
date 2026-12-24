@@ -11,13 +11,32 @@ const groups=[
 const stages=["pancreas","tissue","islet","beta","ins","insulin","1mso","signal","diabetes"];
 const names:Record<string,string>={beta:"Beta cell",ins:"INS gene",insulin:"Insulin protein","1mso":"1MSO structure"};
 const label=(id:string)=>names[id]??byId.get(id)!.name;
-function Credit({organ}:{organ:boolean}){
-  return <figcaption><a href={sources[organ?"anatomy":"histology"][1]} target="_blank" rel="noreferrer">{organ?"Blausen Medical · Anatomical illustration":"Polarlys · H&E micrograph · Species unspecified"} ↗</a> · <a href={"https://creativecommons.org/licenses/"+(organ?"by":"by-sa")+"/3.0/"} target="_blank" rel="noreferrer">{organ?"CC BY 3.0":"CC BY-SA 3.0"}</a></figcaption>
-}
-function Plate({id}:{id:string}){
-  const organ=id==="pancreas";
-  const [zoom,setZoom]=useState(id==="islet"?150:100);
+const plates = {
+  pancreas: {
+    title:"Anatomical plate", file:"Blausen_0698_PancreasAnatomy.png",
+    alt:"Labelled pancreas, ducts, duodenum and tail",
+    credit:"Blausen Medical · Illustration", source:sources.anatomy[1],
+    note:"Follow the branching duct from the tail toward the head, inside the curve of the duodenum."
+  },
+  tissue: {
+    title:"Histology · H&E", file:"islet.jpg",
+    alt:"Pale endocrine islet among darker exocrine tissue",
+    credit:"Polarlys · Species unspecified", source:sources.histology[1],
+    note:"Find the pale islet among darker acini. This stain shows tissue organization. Identifying hormone-producing cells requires another stain."
+  },
+  islet: {
+    title:"Human islet · Double stain", file:"human-islet.jpg",
+    alt:"Human islet stained blue for insulin and red for glucagon",
+    credit:"Afferent · Human pancreas", source:sources.stain[1],
+    note:"A separate human specimen stained with antibodies against insulin and glucagon. Select a marker to explore its function."
+  }
+};
+type PlateId = keyof typeof plates;
+function Plate({id}:{id:PlateId}){
+  const plate=plates[id];
+  const [zoom,setZoom]=useState(100);
   const [failed,setFailed]=useState(false);
+  const [marker,setMarker]=useState("");
   const frame=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const node=frame.current!;
@@ -25,19 +44,47 @@ function Plate({id}:{id:string}){
     node.scrollTop=(node.scrollHeight-node.clientHeight)/2;
   },[zoom]);
   return <figure>
-    <div className="toolbar"><span>{organ?"Anatomical plate":"Histology · H&E"}</span>
+    <div className="toolbar"><span>{plate.title}</span>
       <button aria-label="Zoom out" disabled={zoom<=100} onClick={()=>setZoom(zoom-25)}>−</button>
       <button aria-label="Reset zoom" onClick={()=>setZoom(100)}>{zoom}%</button>
       <button aria-label="Zoom in" disabled={zoom>=300} onClick={()=>setZoom(zoom+25)}>+</button>
     </div>
-    <div className="frame" ref={frame}>
-      {failed?<p>Image unavailable. See the original plate below.</p>:<img draggable={false} onError={()=>setFailed(true)} style={{width:zoom+"%",height:zoom+"%"}} src={organ?"/assets/Blausen_0698_PancreasAnatomy.png":"/assets/islet.jpg"} alt={organ?"Labelled pancreas, ducts, duodenum and tail":"Pale endocrine islet among darker exocrine tissue"}/>}
-    </div><Credit organ={organ}/>
+    <div className="frame" ref={frame} tabIndex={0} aria-label="Scrollable atlas image">
+      {failed?<p>Image unavailable. <a href={plate.source}>Open original ↗</a></p>:<img draggable={false} onError={()=>setFailed(true)} style={{width:zoom+"%",height:zoom+"%"}} src={"/assets/"+plate.file} alt={plate.alt}/>}
+    </div>
+    <figcaption><a href={plate.source} target="_blank" rel="noreferrer">{plate.credit} ↗</a> · <a href={"https://creativecommons.org/licenses/"+(id==="pancreas"?"by":"by-sa")+"/3.0/"} target="_blank" rel="noreferrer">{id==="pancreas"?"CC BY 3.0":"CC BY-SA 3.0"}</a></figcaption>
+    {id==="islet"&&<div className="markers">
+      <button aria-pressed={marker==="beta"} onClick={()=>setMarker("beta")}>Blue · Insulin</button>
+      <button aria-pressed={marker==="alpha"} onClick={()=>setMarker("alpha")}>Red · Glucagon</button>
+    </div>}
+    <div className="plate-note" aria-live="polite">
+      {marker==="beta"?<>Insulin staining identifies beta cells. They release insulin as glucose rises. <a href="#beta">Explore secretion →</a></>:
+       marker==="alpha"?<>Glucagon staining identifies alpha cells. Glucagon helps raise circulating glucose by acting on the liver. <a href="https://openstax.org/books/anatomy-and-physiology/pages/17-9-the-endocrine-pancreas" target="_blank" rel="noreferrer">OpenStax ↗</a></>:plate.note}
+    </div>
   </figure>
+}
+function Secretion(){
+  const steps=[
+    ["Glucose sensing","Glucose metabolism raises ATP relative to ADP in the beta cell."],
+    ["Membrane response","ATP-sensitive potassium channels close. Less potassium leaves the cell, depolarizing its membrane."],
+    ["Calcium entry","Voltage-gated calcium channels open and calcium flows into the cell."],
+    ["Granule fusion","Calcium triggers insulin-containing granules to fuse with the membrane and release insulin."]
+  ];
+  const [selected,setSelected]=useState(0);
+  return <article><small>Educational schematic · Triggering pathway</small>
+    <h2>How glucose triggers secretion</h2>
+    {steps.map(([name,description],i)=><div key={name} className="phase">
+      <button aria-expanded={selected===i} onClick={()=>setSelected(i)}>{i+1}　{name}</button>
+      {selected===i&&<p>{description}</p>}
+    </div>)}
+    <p>These steps release stored insulin. The <a href="#ins">INS gene</a> directs production of its precursor.</p>
+    <a href="#islet">← Return to stained cells</a>
+  </article>
 }
 function Visual({item,sequence}:{item:Entity,sequence:string}){
   const {id}=item;
-  if(["pancreas","tissue","islet"].includes(id))return <Plate id={id}/>;
+  if(id==="beta")return <Secretion/>;
+  if(id==="pancreas"||id==="tissue"||id==="islet")return <Plate id={id}/>;
   if(id==="1mso")return <div className="molecule">
     <iframe title="Interactive 1MSO structure" src="/viewer.html"/>
     <small>Drag to rotate · Scroll to zoom · Shift-drag to pan · Select residues in the sequence strip</small>
@@ -53,9 +100,9 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
       </div>)}
     <p>Green marks the two chains retained in mature insulin.</p><a download href="/assets/insulin.fasta">Download precursor FASTA ↓</a>
   </article>;
-  const steps=id==="beta"?["Glucose metabolism raises ATP relative to ADP","ATP-sensitive K⁺ channels close","Membrane depolarization opens Ca²⁺ channels","Ca²⁺ entry triggers insulin release"]:id==="diabetes"?["Target tissues respond less to insulin","Beta cells may initially compensate by secreting more insulin","Blood glucose rises if secretion falls short of demand"]:null;
+  const steps=id==="diabetes"?["Target tissues respond less to insulin","Beta cells may initially compensate by secreting more insulin","Blood glucose rises if secretion falls short of demand"]:null;
   return <article><small>{steps?"Educational schematic":"Signalling component"}</small>
-    <h2>{id==="beta"?"Glucose-stimulated secretion":id==="diabetes"?"When compensation falls short":item.name}</h2>
+    <h2>{id==="diabetes"?"When compensation falls short":item.name}</h2>
     {steps?steps.map((step,index)=><div key={step}>{index>0&&<div className="arrow">↓</div>}<div className="step">{step}</div></div>):<>
       <p>{item.detail}</p>{pathLinks(id).map(edge=><p key={edge.context}><a href={"#"+(edge.from===id?edge.to:edge.from)}>{edge.from.toUpperCase()} → {edge.to.toUpperCase()}</a><br/>{edge.context}</p>)}
       <a href="#signal">View pathway →</a></>}
