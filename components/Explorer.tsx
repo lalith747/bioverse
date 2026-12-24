@@ -171,7 +171,9 @@ export default function Explorer({sequence}:{sequence:string}){
   const [opened,setOpened]=useState(false);
   const [filter,setFilter]=useState("");
   const results=search(query).filter(r=>!filter||r.type===filter);
+  const researchTrigger=useRef<HTMLElement|null>(null);
   function openResearch(section:string){
+    researchTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     setOpened(true);setResearch(section);
   }
   const dialog=useRef<HTMLDialogElement>(null);
@@ -267,6 +269,7 @@ export default function Explorer({sequence}:{sequence:string}){
       </aside>
     </div>
     <dialog ref={dialog} onClose={()=>{setQuery("");setFilter("")}} aria-label="Search atlas" onKeyDown={e=>{
+      if(e.key==="Escape"){e.preventDefault();dialog.current?.close();return}
       const links=Array.from(dialog.current!.querySelectorAll<HTMLAnchorElement>(".result"));
       if(!links.length||e.target instanceof HTMLSelectElement)return;
       const index=links.indexOf(e.target as HTMLAnchorElement);
@@ -288,6 +291,9 @@ export default function Explorer({sequence}:{sequence:string}){
       {results.map(result=><a className="result" key={result.id} href={"#"+result.id} onClick={()=>{dialog.current?.close();setPanel("")}}>{result.name}<small>{result.type} · {result.external.join(" · ")||result.organism}</small><span>{result.summary}</span></a>)}
       {!results.length&&<p>No matching records. Try a gene symbol, protein accession or PDB ID.</p>}
     </dialog>
-    {opened&&<Research item={item} view={research} change={setResearch} close={()=>setResearch("")}/>}
+    {opened&&<Research item={item} view={research} change={setResearch} close={()=>{
+      setResearch("");
+      requestAnimationFrame(()=>researchTrigger.current?.focus({preventScroll:true}));
+    }}/>}
   </div>
 }

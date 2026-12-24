@@ -109,7 +109,13 @@ export default function Research({item,view,change,close}:{item:Entity;view:stri
     }
     setMessage("Private library loaded.");
   }
-  return <dialog className="research" ref={dialog} aria-label="Research workspace" onCancel={close}>
+  return <dialog className="research" ref={dialog} aria-label="Research workspace" onCancel={close} onKeyDown={e=>{
+    if(e.key==="Escape"){
+      e.preventDefault();
+      dialog.current?.close();
+      close();
+    }
+  }}>
     <div className="bar">
       <button aria-pressed={view==="papers"} onClick={()=>change("papers")}>Literature</button>
       <button aria-pressed={view==="saved"} onClick={()=>change("saved")}>Collections</button>
