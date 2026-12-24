@@ -29,3 +29,35 @@ test("deposited insulin coordinates and precursor sequence",()=>{
   assert.equal(seq.slice(89),"GIVEQCCTSICSLYQLENYCN");
   assert.equal(seq.slice(24,54),"FVNQHLCGSHLVEALYLVCGERGFFYTPKT");
 });
+
+import {proteins} from "../data/proteins";
+import {pathway} from "../data/atlas";
+
+test("each reviewed product has a distinct gene, accession and complete sequence",()=>{
+  assert.equal(proteins.length,10);
+  assert.equal(new Set(proteins.map(p=>p.accession)).size,10);
+  assert.equal(new Set(proteins.map(p=>p.gene)).size,10);
+  for(const p of proteins){
+    assert.equal(search(p.accession)[0].id,p.id);
+    assert.ok(search(p.gene).some(r=>r.id==="gene-"+p.id));
+    assert.ok(search(p.symbol).some(r=>r.id===p.id));
+    assert.ok(edges.some(e=>e.from==="gene-"+p.id && e.kind==="ENCODES" && e.to===p.id));
+    assert.match(p.sequence,/^M[ACDEFGHIKLMNPQRSTVWY]+$/);
+    assert.ok(p.sequence.length>=480);
+  }
+});
+
+test("each pathway reaction is reachable from insulin and leads to GLUT4",()=>{
+  const forward=new Set(["insulin"]), reverse=new Set(["glut4"]);
+  for(const e of pathway){
+    assert.ok(forward.has(e.from));
+    forward.add(e.to);
+  }
+  for(const e of [...pathway].reverse()){
+    assert.ok(reverse.has(e.to));
+    reverse.add(e.from);
+  }
+  assert.deepEqual(forward,reverse);
+  assert.equal(pathway.length,12);
+  assert.equal(edges.filter(e=>e.to==="pi3k"&&e.kind==="PART_OF").length,2);
+});

@@ -1,6 +1,18 @@
+import { proteins } from "./proteins";
 import { z } from "zod";
 
-export const sources = {
+const references: Record<string,readonly [string,string,string]> = {};
+for(const p of proteins){
+  references[p.accession]=["UniProt · "+p.accession,"https://www.uniprot.org/uniprotkb/"+p.accession+"/entry","Reviewed human protein"];
+  references[p.gene]=["NCBI Gene · "+p.symbol+" "+p.gene,"https://www.ncbi.nlm.nih.gov/gene/"+p.gene,"Gene record"];
+}
+export const sources: Record<string,readonly [string,string,string]> = {
+  ...references,
+  irs:["Reactome · IRS activation","https://reactome.org/content/detail/R-HSA-74713","R-HSA-74713 · Human pathway"],
+  lipid:["Reactome · PIP₃ activates AKT","https://reactome.org/content/detail/R-HSA-1257604","R-HSA-1257604 · Human pathway"],
+  rab:["Reactome · AKT phosphorylates TBC1D4","https://reactome.org/content/detail/R-HSA-1445144","R-HSA-1445144 · Curated event"],
+  traffic:["Reactome · GLUT4 translocation","https://reactome.org/content/detail/R-HSA-1445148","R-HSA-1445148 · Human pathway"],
+  tissues:["GLUT4 trafficking in adipocytes and skeletal muscle · PMID 42974304","https://pubmed.ncbi.nlm.nih.gov/42974304/","Systematic review · multiple model systems"],
   atlas: ["Human Protein Atlas · Pancreas", "https://v23.proteinatlas.org/humanproteome/tissue/pancreas", "Database annotation"],
   anatomy: ["Blausen Medical · Pancreas anatomy", "https://commons.wikimedia.org/wiki/File:Blausen_0698_PancreasAnatomy.png", "Illustration"],
   stain: ["Afferent · Human pancreatic islet", "https://commons.wikimedia.org/wiki/File:Human_pancreatic_islet.jpg", "Human tissue · double immunostain · 2013"],
@@ -18,7 +30,7 @@ type Source = keyof typeof sources;
 const citation = z.custom<Source>(value => typeof value === "string" && Object.hasOwn(sources,value));
 const entity = z.object({
   id:z.string().min(1), name:z.string().min(1),
-  type:z.enum(["Organ","Tissue","Anatomical structure","Cell type","Gene","Protein","Pathway","Molecular structure","Disease","Compound","Publication"]),
+  type:z.enum(["Organ","Tissue","Anatomical structure","Cell type","Gene","Protein","Protein complex","Pathway","Molecular structure","Disease","Compound","Publication"]),
   summary:z.string().min(1), detail:z.string().min(1), refs:z.array(citation).nonempty(),
   aliases:z.string().array(), external:z.string().array(), organism:z.literal("Homo sapiens")
 });
@@ -34,39 +46,44 @@ export const records = [
   record("ins","INS","Gene","The human insulin gene encodes preproinsulin, the precursor of insulin.","Beta cells translate INS messenger RNA into a 110-residue precursor. Removing its signal peptide produces proinsulin. Further processing releases C-peptide and mature insulin.",["gene","processing","insulin"],["insulin gene"],["3630"]),
   record("insulin","Insulin","Protein","A peptide hormone released by beta cells that activates the insulin receptor.","Mature insulin consists of a 21-residue A chain and a 30-residue B chain linked by disulfide bonds. The precursor also contains a signal peptide and a connecting segment.",["insulin","processing","pdb"],["preproinsulin","INS"],["P01308"]),
   record("1mso","Human insulin · 1MSO","Molecular structure","Experimental T₆ human insulin crystal structure determined by X-ray diffraction at 1.00 Å.","The asymmetric unit contains two mature insulin molecules (A/B and C/D) and zinc ions. The signal peptide and C-peptide are absent. Crystal packing differs from the circulating state.",["pdb","paper"],["zinc","T6"],["1MSO","12595704"]),
-  record("signal","Insulin signalling","Pathway","Insulin binding starts a signalling cascade in target cells.","In skeletal muscle and adipose tissue this branch promotes GLUT4 delivery to the cell surface. In liver, insulin regulates glucose production and storage through other mechanisms.",["insulin","receptor"],["signaling","muscle","adipose"],["R-HSA-74752"]),
-  record("insr","Insulin receptor","Protein","INSR is a membrane receptor tyrosine kinase activated by insulin.","Receptor autophosphorylation enables recruitment and phosphorylation of IRS adaptor proteins.",["insulin","receptor"],["INSR"]),
-  ...["IRS1","IRS2"].map(name=>record(name.toLowerCase(),name,"Protein","Insulin receptor substrate and intracellular adaptor.","Phosphorylated "+name+" can recruit PI3K. The contribution of each IRS protein depends on the target tissue.",["insulin","receptor"])),
-  record("pi3k","PI3K","Protein","A family of lipid kinases recruited downstream of IRS proteins.","Class I PI3K generates PIP₃ at the membrane. This promotes AKT recruitment and activation through intermediate kinases.",["insulin","receptor"],["phosphoinositide 3-kinase"]),
-  record("akt","AKT","Protein","A family of protein kinases that relay insulin signals.","AKT signalling promotes movement of GLUT4-containing vesicles to the surface in insulin-responsive muscle and fat cells.",["insulin","receptor"],["protein kinase B"]),
-  record("glut4","GLUT4","Protein","An insulin-responsive glucose transporter encoded by SLC2A4.","More transporters at the surface allow more glucose to enter skeletal muscle and adipose cells.",["insulin"],["SLC2A4"]),
+  record("signal","Insulin signalling","Pathway","Insulin binding starts a signalling cascade in target cells.","In skeletal muscle and adipose tissue this branch promotes GLUT4 delivery to the cell surface. In liver, insulin regulates glucose production and storage through other mechanisms.",["insulin","receptor","lipid","traffic","tissues"],["signaling","muscle","adipose"],["R-HSA-74752"]),
+  ...proteins.flatMap(p=>[
+    record(p.id,p.label,"Protein",p.name,p.detail,[p.accession,p.gene],[p.symbol,p.name,...(p.id==="tbc1d4"?["AS160"]:[])],[p.accession]),
+    record("gene-"+p.id,p.symbol,"Gene","Human protein-coding gene for "+p.name+".",p.detail,[p.gene,p.accession],[p.name],[p.gene])
+  ]),
+  record("pi3k","PI3K","Protein complex","Class IA phosphoinositide 3-kinase.","The example here pairs the regulatory p85α and catalytic p110α subunits. Other pairings exist.",["P27986","P42336","lipid"],["phosphoinositide 3-kinase"]),
+  record("pip3","PIP₃","Compound","Phosphatidylinositol 3,4,5-trisphosphate.","This short-lived lipid helps recruit AKT and PDK1 to the inner face of the plasma membrane.",["lipid"],["PIP3","phosphatidylinositol trisphosphate"]),
   record("diabetes","Type 2 diabetes","Disease","Blood glucose rises when insulin secretion cannot meet the body’s needs.","Insulin resistance reduces the response of target tissues. Beta-cell dysfunction limits compensatory insulin secretion. Their relative contributions vary between people.",["disease","review"],["T2D","T2DM","insulin resistance"])
 ];
 export const byId = new Map(records.map(item=>[item.id,item]));
 const relationship = z.object({
-  from:z.string(), to:z.string(), kind:z.enum(["PART_OF","EXPRESSED_IN","ENCODES","HAS_STRUCTURE","PARTICIPATES_IN","ACTIVATES","RECRUITS","REGULATES","ASSOCIATED_WITH"]),
+  from:z.string(), to:z.string(), kind:z.enum(["PART_OF","EXPRESSED_IN","ENCODES","HAS_STRUCTURE","PARTICIPATES_IN","ACTIVATES","PHOSPHORYLATES","PRODUCES","RECRUITS","REGULATES","ASSOCIATED_WITH"]),
   context:z.string().min(1), source:citation
 }).refine(edge=>byId.has(edge.from)&&byId.has(edge.to)&&edge.from!==edge.to);
 function link(from:string,to:string,kind:z.infer<typeof relationship>["kind"],context:string,source:Source){
   return relationship.parse({from,to,kind,context,source});
 }
 export const pathway = [
-  link("insulin","insr","ACTIVATES","Insulin binds the receptor at the cell surface.","insulin"),
-  ...["irs1","irs2"].flatMap(id=>[
-    link("insr",id,"ACTIVATES","Activated INSR phosphorylates "+id.toUpperCase()+".","insulin"),
-    link(id,"pi3k","RECRUITS","Phosphorylated "+id.toUpperCase()+" recruits PI3K.","insulin")
-  ]),
-  link("pi3k","akt","ACTIVATES","PI3K promotes AKT activation through lipid signalling and intermediate kinases.","insulin"),
-  link("akt","glut4","REGULATES","AKT promotes GLUT4 trafficking in muscle and adipose cells through intermediate effectors.","insulin")
+  link("insulin","insr","ACTIVATES","Insulin binds the extracellular domain. The receptor phosphorylates its own intracellular kinase domains.","insulin"),
+  ...["irs1","irs2"].map(id=>link("insr",id,"PHOSPHORYLATES","The activated receptor phosphorylates "+id.toUpperCase()+" on tyrosines, creating docking sites.","irs")),
+  ...["irs1","irs2"].map(id=>link(id,"pi3k","RECRUITS",id.toUpperCase()+" recruits class IA PI3K through its regulatory subunit at the membrane.","P27986")),
+  link("pi3k","pip3","PRODUCES","The catalytic subunit adds a phosphate to PIP₂, generating the membrane lipid PIP₃.","P42336"),
+  link("pip3","pdpk1","RECRUITS","PIP₃ helps concentrate PDK1 and AKT at the membrane so that phosphorylation can occur.","lipid"),
+  ...["akt1","akt"].map(id=>link("pdpk1",id,"PHOSPHORYLATES","PDK1 phosphorylates the AKT activation loop. Full activation also requires other inputs including mTORC2.","lipid")),
+  ...["akt1","akt"].map(id=>link(id,"tbc1d4","PHOSPHORYLATES","AKT phosphorylation of TBC1D4 helps release a brake on Rab-dependent GLUT4 vesicle traffic.","rab")),
+  link("tbc1d4","glut4","REGULATES","Phosphorylation of TBC1D4 favours GLUT4 trafficking through Rab proteins. Vesicle fusion increases surface glucose transporters.","traffic")
 ];
 export const edges = [
+  ...proteins.map(p=>link("gene-"+p.id,p.id,"ENCODES",p.symbol+" encodes "+p.name+".",p.accession)),
+  link("pik3r1","pi3k","PART_OF","Regulatory subunit in the example complex.","P27986"),
+  link("pik3ca","pi3k","PART_OF","Catalytic subunit in the example complex.","P42336"),
   link("tissue","pancreas","PART_OF","Endocrine and exocrine tissue form the pancreas.","atlas"),
   link("islet","tissue","PART_OF","Islets are distributed among exocrine acini.","atlas"),
   link("beta","islet","PART_OF","Beta cells are endocrine cells in islets.","atlas"),
   link("ins","beta","EXPRESSED_IN","Beta cells express the insulin gene.","gene"),
   link("ins","insulin","ENCODES","INS encodes the precursor of mature insulin.","insulin"),
   link("insulin","1mso","HAS_STRUCTURE","The crystal contains processed human insulin.","pdb"),
-  ...Array.from(new Set(pathway.flatMap(edge=>[edge.from,edge.to]))).map(id=>link(id,"signal","PARTICIPATES_IN","Component of the muscle and adipose signalling branch.","insulin")),
+  ...Array.from(new Set(pathway.flatMap(edge=>[edge.from,edge.to]))).map(id=>link(id,"signal","PARTICIPATES_IN","Component of the muscle and adipose signalling branch.",byId.get(id)!.refs[0])),
   ...pathway,
   link("signal","diabetes","ASSOCIATED_WITH","Insulin resistance reduces target tissue responses.","disease"),
   link("beta","diabetes","ASSOCIATED_WITH","Impaired secretion can limit compensation for insulin resistance.","review")

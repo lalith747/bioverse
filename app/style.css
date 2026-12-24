@@ -95,3 +95,21 @@ figure{min-height:440px}
 .phase button[aria-expanded=true]{background:var(--green);color:white}
 .phase p{margin:0;padding:14px;background:#e5eee7}
 @media(max-width:600px){.toolbar,.markers button{font-size:12px}.toolbar button{padding-inline:5px}.plate-note{font-size:13px}}
+
+.pathway{min-height:640px;gap:9px;padding-bottom:8px}
+.pathway .graph{min-height:290px}
+.switches,.inspect,.identifiers,.record-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.switches button,.inspect button,.record-links a{background:white;border:1px solid #cbd4ce;border-radius:5px;color:#355c4b;padding:9px 14px;font-size:14px}
+.switches button[aria-pressed=true]{background:#355c4b;color:white}
+.inspect select{flex:1;min-width:0;background:white;border-radius:4px;height:42px}
+.reaction{padding:14px 16px;border-left:3px solid #a74d48;background:white;font-size:14px;min-height:122px}
+.reaction a,.identifiers a,.connection a,.pathway p a{text-decoration:underline;text-underline-offset:3px}
+.reaction p{margin:6px 0}
+.record{margin-block:0}
+.record h2{font-size:23px}
+.record h3{margin-top:26px}
+.connection{border-top:1px solid var(--line);padding:13px 0}
+.connection p{font-size:14px;margin:5px 0}
+.sequence{background:white;padding:12px;margin-top:16px}
+.sequence code{max-height:240px;overflow:auto;padding-block:12px;font-size:13px}
+@media(max-width:600px){.pathway{margin-inline:3%;min-height:620px}.pathway .graph{min-height:245px}.switches button{font-size:13px;padding-inline:10px}}

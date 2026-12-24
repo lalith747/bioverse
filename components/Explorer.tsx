@@ -1,12 +1,14 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {byId,edges,records,search,sources,type Entity} from "../data/atlas";
+import {byId,edges,search,sources,type Entity} from "../data/atlas";
+import {proteins} from "../data/proteins";
 import Pathway from "./Pathway";
 
 const groups=[
   ["Anatomy & cells","pancreas","tissue","islet","beta"],
   ["Gene & protein","ins","insulin","1mso"],
-  ["Mechanisms","signal","diabetes"]
+  ["Mechanisms","signal","diabetes"],
+  ["Signal proteins",...proteins.map(p=>p.id)]
 ];
 const stages=["pancreas","tissue","islet","beta","ins","insulin","1mso","signal","diabetes"];
 const names:Record<string,string>={beta:"Beta cell",ins:"INS gene",insulin:"Insulin protein","1mso":"1MSO structure"};
@@ -92,6 +94,7 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
   </div>;
   if(id==="signal")return <Pathway/>;
   if(id==="ins"||id==="insulin")return <article>
+    <div className="record-links"><a href={id==="ins"?"#insulin":"#ins"}>{id==="ins"?"Insulin protein":"INS gene"}</a><a href="#signal">Signalling pathway</a><a href="#1mso">3D · 1MSO</a></div>
     <small>UniProt · P01308</small><h2>From precursor to hormone</h2>
     <p>Human preproinsulin · 110 amino acids</p>
     {[[0,24,"Signal peptide"],[24,54,"B chain"],[54,56,"Cleavage site"],[56,87,"C-peptide"],[87,89,"Cleavage site"],[89,110,"A chain"]].map(([start,end,title])=>
@@ -100,15 +103,39 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
       </div>)}
     <p>Green marks the two chains retained in mature insulin.</p><a download href="/assets/insulin.fasta">Download precursor FASTA ↓</a>
   </article>;
-  const steps=id==="diabetes"?["Target tissues respond less to insulin","Beta cells may initially compensate by secreting more insulin","Blood glucose rises if secretion falls short of demand"]:null;
-  return <article><small>{steps?"Educational schematic":"Signalling component"}</small>
-    <h2>{id==="diabetes"?"When compensation falls short":item.name}</h2>
-    {steps?steps.map((step,index)=><div key={step}>{index>0&&<div className="arrow">↓</div>}<div className="step">{step}</div></div>):<>
-      <p>{item.detail}</p>{pathLinks(id).map(edge=><p key={edge.context}><a href={"#"+(edge.from===id?edge.to:edge.from)}>{edge.from.toUpperCase()} → {edge.to.toUpperCase()}</a><br/>{edge.context}</p>)}
-      <a href="#signal">View pathway →</a></>}
+  if(id==="diabetes")return <article>
+    <small>Educational schematic</small><h2>When compensation falls short</h2>
+    {["Target tissues respond less to insulin","Beta cells may initially compensate by secreting more insulin","Blood glucose rises if secretion falls short of demand"].map((step,index)=><div key={step}>{index>0&&<div className="arrow">↓</div>}<div className="step">{step}</div></div>)}
+  </article>;
+  const protein=proteins.find(p=>id===p.id||id==="gene-"+p.id);
+  const product=protein?.id??id;
+  const isGene=item.type==="Gene";
+  const links=edges.filter(e=>(e.from===product||e.to===product)&&!["ENCODES","PARTICIPATES_IN"].includes(e.kind));
+  return <article className="record">
+    <div className="record-links">
+      <a href="#signal">← Pathway</a>
+      {protein&&<a href={isGene?"#"+protein.id:"#gene-"+protein.id}>{isGene?protein.label+" protein":protein.symbol+" gene"} →</a>}
+    </div>
+    <h2>{item.summary}</h2>
+    <p>{item.detail}</p>
+    {protein&&<>
+      <div className="identifiers">
+        <a href={sources[protein.gene][1]} target="_blank" rel="noreferrer">NCBI Gene · {protein.gene} ↗</a>
+        <a href={sources[protein.accession][1]} target="_blank" rel="noreferrer">UniProt · {protein.accession} ↗</a>
+      </div>
+      {!isGene&&<details className="sequence">
+        <summary>Canonical sequence · {protein.sequence.length} amino acids</summary>
+        <code>{protein.sequence.match(/.{1,10}/g)?.join(" ")}</code>
+        <a download={protein.accession+".fasta"} href={"data:text/plain;charset=utf-8,"+encodeURIComponent(">sp|"+protein.accession+"|"+protein.symbol+" Homo sapiens\n"+protein.sequence.match(/.{1,60}/g)?.join("\n")+"\n")}>Download FASTA ↓</a>
+      </details>}
+    </>}
+    <h3>{isGene?"Encoded protein in the pathway":"Pathway connections"}</h3>
+    {links.map(edge=><div className="connection" key={edge.context}>
+      <a href={"#"+(edge.from===product?edge.to:edge.from)}>{label(edge.from)} {edge.kind.toLowerCase().replaceAll("_"," ")} {label(edge.to)}</a>
+      <p>{edge.context} <a href={sources[edge.source][1]} target="_blank" rel="noreferrer">Evidence ↗</a></p>
+    </div>)}
   </article>
 }
-function pathLinks(id:string){return edges.filter(e=>(e.from===id||e.to===id)&&["ACTIVATES","RECRUITS","REGULATES"].includes(e.kind))}
 export default function Explorer({sequence}:{sequence:string}){
   const [id,setId]=useState("pancreas");
   const [panel,setPanel]=useState("");
@@ -164,7 +191,7 @@ export default function Explorer({sequence}:{sequence:string}){
         <h3>Overview</h3><h2>{item.name}</h2><p>{item.summary}</p><p>{item.detail}</p>
         <section><h3>Evidence & sources</h3>
           {item.refs.map(key=><a className="source" key={key} href={sources[key][1]} target="_blank" rel="noreferrer">{sources[key][0]} ↗<small>{sources[key][2]}</small></a>)}
-          <small>Curated 23 Dec 2026</small>
+          <small>Atlas reviewed 24 Dec 2026</small>
         </section>
         <section><h3>Connections</h3>{related.map(edge=>{
           const target=edge.from===id?edge.to:edge.from;

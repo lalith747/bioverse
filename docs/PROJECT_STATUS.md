@@ -1,5 +1,13 @@
 # BioVerse | 24 December 2026
 
+## Milestone 3 · Insulin signalling
+
+[Pathway](https://bioverse-inky.vercel.app/#signal) · [AKT2](https://bioverse-inky.vercel.app/#akt) · [SLC2A4 gene](https://bioverse-inky.vercel.app/#gene-glut4)
+
+Inspect 12 directed links, change tissue context and select endpoints to open proteins, their genes and sequence downloads. PI3K links to two example subunits. The original #akt URL now opens AKT2. Use #akt1 for AKT1. The two tissue views share the core graph. See docs/SCIENCE.md for mechanisms compressed by this view.
+
+Run Atlas verification and Cloud recovery archive in Actions for the build, local-to-runner and production tests, and Git restore checks. The new checks cover all ten added gene pairs, sequences, sources, pathway reachability and interactive selection. Release results are recorded per commit in Actions.
+
 ## Milestone 2 · Anatomical and cellular exploration
 
 [Production atlas](https://bioverse-inky.vercel.app/) · [Human islet](https://bioverse-inky.vercel.app/#islet) · [Secretion](https://bioverse-inky.vercel.app/#beta)
@@ -30,4 +38,4 @@ The anatomy is a 2D illustration. Tissue and islet use separate uncalibrated fie
 
 ## Next milestone
 
-Prioritize Milestone 3 pathway specificity, tissue-dependent mechanisms and links to individual protein records. Continue scientific and physical-device review.
+Milestone 4: extend structure selection and residue controls, then test experimental coverage and physical touch devices.

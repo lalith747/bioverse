@@ -58,11 +58,54 @@ for(const width of [1440,390]){
     }
     await page.locator(".next").click();
     await expect(page.locator(".graph canvas").first()).toBeVisible();
-    await page.locator("select").selectOption("6");
+    await page.getByRole("button",{name:"Adipose tissue"}).click();
+    await expect(page.locator(".pathway")).toContainText("Rab10");
+    await page.getByRole("button",{name:"Skeletal muscle"}).click();
+    await expect(page.locator(".pathway")).toContainText("Contraction");
+    const picker=page.getByLabel("Inspect relationship");
+    await expect(picker.locator("option")).toHaveCount(12);
+    for(let i=0;i<12;i++){
+      await picker.selectOption(String(i));
+      await expect(page.locator(".reaction a").last()).toHaveAttribute("href",/^https:/);
+      await expect(page.locator(".reaction strong a")).toHaveCount(2);
+    }
     await expect(page.locator(".pathway")).toContainText("GLUT4 trafficking");
+    await page.locator(".reaction strong a").last().click();
+    await expect(title).toHaveText("GLUT4");
+    await page.locator(".record-links a").last().click();
+    await expect(title).toHaveText("SLC2A4");
+    await expect(page.locator(".identifiers")).toContainText("6517");
+    await page.locator(".record-links a").last().click();
+    await page.locator(".sequence summary").click();
+    await expect(page.locator(".sequence code")).toContainText("M");
+    const fasta=await page.locator(".sequence a").getAttribute("href");
+    const lines=decodeURIComponent(fasta!.split(",")[1]).trim().split("\n");
+    expect(lines[0]).toContain("P14672");
+    expect(lines.slice(1).join("")).toHaveLength(509);
     await page.locator(".search").click();
     await page.locator("input").fill("P01308");
     await page.locator(".result").first().click();
     await expect(title).toHaveText("Insulin");
   });
 }
+
+import {proteins} from "../data/proteins";
+test("All signalling products, linked genes and PI3K subunits",async({page})=>{
+  await page.goto(process.env.ATLAS_URL ?? "http://127.0.0.1:3000/");
+  for(const p of proteins){
+    await page.locator(".search").click();
+    await page.locator("input").fill(p.accession);
+    await page.locator(".result").first().click();
+    await expect(page.locator("h1")).toHaveText(p.label);
+    await page.locator(".sequence summary").click();
+    expect((await page.locator(".sequence code").innerText()).replace(/\s/g,"")).toBe(p.sequence);
+    await page.locator(".record-links a").last().click();
+    await expect(page.locator("h1")).toHaveText(p.symbol);
+    await expect(page.locator(".identifiers a").first()).toHaveAttribute("href","https://www.ncbi.nlm.nih.gov/gene/"+p.gene);
+  }
+  await page.locator(".search").click();
+  await page.locator("input").fill("PI3K");
+  await page.locator('.result[href="#pi3k"]').click();
+  await expect(page.locator('.connection a[href="#pik3ca"]')).toBeVisible();
+  await expect(page.locator('.connection a[href="#pik3r1"]')).toBeVisible();
+});

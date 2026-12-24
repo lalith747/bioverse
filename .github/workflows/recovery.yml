@@ -33,7 +33,7 @@ jobs:
           sha256sum --check SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: BioVerse-Milestone-2
+          name: BioVerse-Milestone-3
           path: recovery/
           include-hidden-files: true
           retention-days: 30
@@ -41,4 +41,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install chromium --only-shell
-          ATLAS_URL=https://bioverse-inky.vercel.app/ npx playwright test tests/journey.spec.ts --workers=1 --reporter=list
+          for attempt in {1..30}; do
+            if curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx '3'; then break; fi
+            sleep 5
+          done
+          ATLAS_URL=https://bioverse-inky.vercel.app/ npx playwright test --config playwright.config.ts --workers=1 --reporter=list
