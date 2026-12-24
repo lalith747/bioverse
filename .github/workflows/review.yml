@@ -1,0 +1,25 @@
+name: Production measurements
+on:
+  push:
+    paths: ['.github/workflows/review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund axe-core@4.10.3
+      - run: npx playwright install chromium firefox --only-shell
+      - name: Check release and measure public atlas
+        run: |
+          curl -fsS https://bioverse-inky.vercel.app/milestone.txt
+          node scripts/review.mjs
