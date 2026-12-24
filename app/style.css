@@ -160,3 +160,5 @@ dialog select,.research input:not([type=checkbox]),textarea{border:1px solid #94
   dialog{font-size:14px}
   dialog input,dialog select,textarea{font-size:16px}
 }
+
+.research .paper,.research .notice,.research small{overflow-wrap:anywhere}

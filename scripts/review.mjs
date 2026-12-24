@@ -1,4 +1,4 @@
-import {chromium,firefox} from "@playwright/test";
+import {chromium,firefox,webkit} from "@playwright/test";
 import assert from "node:assert/strict";
 const base="https://bioverse-inky.vercel.app/";
 const browser=await chromium.launch({args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
@@ -55,6 +55,30 @@ for(const width of [390,1440]){
   assert.equal(loaded.length,0);
   await page.close();
 }
+const times={cold:[],warm:[]};
+for(let i=0;i<20;i++){
+  const p=await browser.newPage({viewport:{width:390,height:844}});
+  const cdp=await p.context().newCDPSession(p);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions",{offline:false,latency:40,downloadThroughput:1250000,uploadThroughput:500000});
+  for(const mode of ["cold","warm"]){
+    const t=Date.now();
+    if(mode==="warm")await p.goto("about:blank");
+    await p.goto(base);
+    await p.locator("figure img").evaluate(img=>img.decode());
+    const a=Date.now();
+    await p.goto(base+"#signal");
+    await p.locator(".graph canvas").first().waitFor();
+    const b=Date.now();
+    await p.goto(base+"#1mso");
+    await p.frameLocator("iframe").locator("body[data-ready=true]").waitFor();
+    times[mode].push([a-t,b-a,Date.now()-b]);
+  }
+  await p.close();
+}
+for(const [mode,runs] of Object.entries(times)){
+  console.log("PROFILE",mode,runs.length,"p75",JSON.stringify([0,1,2].map(i=>runs.map(r=>r[i]).sort((a,b)=>a-b)[14])));
+}
 await browser.close();
 const gecko=await firefox.launch();
 const page=await gecko.newPage();
@@ -68,3 +92,23 @@ await page.locator(".mature").first().waitFor();
 assert.equal(await page.locator("h1").textContent(),"Insulin");
 console.log("FIREFOX navigation passed");
 await gecko.close();
+
+const wk=await webkit.launch();
+const touch=await wk.newPage({viewport:{width:390,height:844},hasTouch:true});
+await touch.goto(base+"#signal");
+const picker=touch.getByLabel("Inspect relationship");
+await picker.focus();
+for(let i=0;i<12;i++){
+  if(i)await picker.press("ArrowDown");
+  assert.equal(await picker.inputValue(),String(i));
+  assert.equal(await touch.locator(".reaction strong a").count(),2);
+}
+await touch.locator(".reaction strong a").last().tap();
+await touch.locator("h1").filter({hasText:"GLUT4"}).waitFor();
+await touch.goBack();
+assert.equal(await picker.inputValue(),"11");
+await touch.goto(base+"#error=access_denied");
+await touch.getByText(/This link could not be verified/).waitFor();
+assert.equal(touch.url(),base);
+console.log("WEBKIT mobile touch, keyboard and callback passed");
+await wk.close();

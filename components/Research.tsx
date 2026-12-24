@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {topic,type Paper} from "../data/papers";
 import {initial,library,toCsv,hrefOf,type Entry,type Library} from "../data/library";
-import {authenticate,configured,logout,readLibrary,writeLibrary,type Account} from "./cloud";
+import {emailLink,verifiedAccount,authenticate,configured,logout,readLibrary,writeLibrary,type Account} from "./cloud";
 import type {Entity} from "../data/atlas";
 
 function Papers({item,save,busy,saved}:{item:Entity;save:(entry:Entry)=>void;busy:boolean;saved:Set<string>}){
@@ -51,11 +51,24 @@ function download(name:string,content:string,mime:string){
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-export default function Research({item,view,change,close}:{item:Entity;view:string;change:(v:string)=>void;close:()=>void}){
+export default function Research({item,view,change,close,link,clearLink}:{link?:{token:string};clearLink:()=>void;item:Entity;view:string;change:(v:string)=>void;close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
   const [lists,setLists]=useState<Library>(initial);
   const [active,setActive]=useState(0);
   const [account,setAccount]=useState<Account>();
+  const [pending,setPending]=useState<Account>();
+  const [linkError,setLinkError]=useState(false);
+  useEffect(()=>{
+    let current=true;
+    setPending(undefined);
+    setLinkError(false);
+    if(link){
+      if(!link.token)setLinkError(true);
+      else verifiedAccount(link.token).then(user=>{if(current)setPending(user)})
+        .catch(()=>{if(current)setLinkError(true)});
+    }
+    return ()=>{current=false};
+  },[link]);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [name,setName]=useState("");
@@ -97,14 +110,16 @@ export default function Research({item,view,change,close}:{item:Entity;view:stri
   function save(entry:Entry){
     if(!saved.has(entry.id))void entries([entry,...current.items],"Saved to "+current.name);
   }
-  async function connect(user:Account){
+  async function connect(user:Account,includeGuest=true){
     const result=await readLibrary(user);
     if(result){
       setLists(result.lists);
       setActive(Math.max(0,result.lists.findIndex(c=>c.items.length>0)));
       setAccount({...user,revision:result.revision});
     }else{
-      const revision=await writeLibrary(user,lists);
+      const start=includeGuest?lists:initial;
+      const revision=await writeLibrary(user,start);
+      setLists(start);setActive(0);
       setAccount({...user,revision});
     }
     setMessage("Private library loaded.");
@@ -131,28 +146,47 @@ export default function Research({item,view,change,close}:{item:Entity;view:stri
     <div role="status" className="notice" aria-atomic="true">{busy?"Working…":message}</div>
     {view==="papers"&&<Papers key={item.id} item={item} save={save} saved={saved} busy={busy}/>}
     {view==="saved"&&<>
+      {link&&<section className="paper">
+        <p role="status">{linkError?"This link could not be verified. It may have expired or already been used. Request a new email link.":pending?"Email verified · "+pending.email:"Checking your email link…"}</p>
+        {pending&&!account&&<>
+          <p>Continue only if this is your address. Opening your library replaces this tab’s guest items. Export them first to keep a copy.</p>
+          <button disabled={busy} onClick={()=>run(async()=>{await connect(pending,false);clearLink()})}>Open my private library</button>
+        </>}
+        {account&&<p>Sign out first to switch accounts.</p>}
+        <button disabled={busy} onClick={clearLink}>Dismiss link</button>
+      </section>}
       {configured&&(account?<div className="bar">
         <button disabled={busy} onClick={()=>run(()=>connect(account))}>Reload library</button>
         <button disabled={busy} onClick={()=>run(async()=>{
           try{await logout(account)}finally{setAccount(undefined);setLists(initial);setActive(0);setName("")}
         })}>Sign out</button>
-      </div>:<details><summary>Sign in or create an account</summary>
+      </div>:<details key={linkError?"expired":"default"} open={linkError||undefined}><summary>Sign in or create an account</summary>
         <p>A new library starts with your guest items. Opening an existing account replaces this session. Export guest items first to keep a copy.</p>
         <form onSubmit={e=>{
           e.preventDefault();
           const form=e.currentTarget;
           const data=new FormData(form);
-          const signup=(e.nativeEvent as SubmitEvent).submitter?.getAttribute("value")==="signup";
+          const action=(e.nativeEvent as SubmitEvent).submitter?.getAttribute("value");
+          const email=String(data.get("email")).trim();
+          const field=form.elements.namedItem("email") as HTMLInputElement;
+          if(!field.reportValidity())return;
           void run(async()=>{
-            const user=await authenticate(String(data.get("email")).trim(),String(data.get("password")),signup);
+            if(action==="link"){
+              await emailLink(email);
+              form.reset();clearLink();
+              setMessage("Check your inbox for the newest link. Open it to confirm or sign in.");
+              return;
+            }
+            const user=await authenticate(email,String(data.get("password")),action==="signup");
             form.reset();
-            if(user)await connect(user);
+            if(user){await connect(user);clearLink()}
             else setMessage("Check your email to confirm the account, then return here to sign in.");
           });
         }}>
+          <p>During the pilot, email delivery is limited to project team members. An email link also works without a password and can create an account.</p>
           <input required type="email" name="email" autoComplete="email" placeholder="Email" aria-label="Email"/>
           <input required type="password" minLength={8} name="password" autoComplete="current-password" placeholder="Password · 8+ characters" aria-label="Password"/>
-          <div className="bar"><button disabled={busy}>Sign in</button><button value="signup" disabled={busy}>Create account</button></div>
+          <div className="bar"><button disabled={busy}>Sign in</button><button value="signup" disabled={busy}>Create account</button><button disabled={busy} value="link" formNoValidate>Email me a link</button></div>
         </form>
       </details>)}
       <form className="bar" onSubmit={e=>{e.preventDefault();if(name.trim())void commit([...lists,{name:name.trim(),items:[]}],"Collection created.",lists.length)}}>
