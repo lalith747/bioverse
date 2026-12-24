@@ -4,7 +4,7 @@
 
 [Validation packet and sign-in checklist](PILOT.md) · [Cloud verification](https://github.com/lalith747/bioverse/actions/runs/51540545216) · [Production browser suite](https://github.com/lalith747/bioverse/actions/runs/51540545384)
 
-The pilot includes passwordless email links, server verification of the returned identity and explicit library opening. The first live signup verified the mailbox and exposed a localhost redirect. Verify the production return before relying on emailed access. Independent review, observed learner sessions and physical devices remain open.
+The pilot includes passwordless email links, server verification of the returned identity and explicit library opening. The first live signup verified the mailbox and exposed a localhost redirect. The saved production Site URL and live return now pass for the confirmed team account, including library creation, reload, logout and replay rejection. Independent review, observed learner sessions and physical devices remain open.
 
 ## Milestone 6 · Review and validation
 
