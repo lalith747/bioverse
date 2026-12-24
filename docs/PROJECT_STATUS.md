@@ -1,5 +1,9 @@
 # BioVerse | 24 December 2026
 
+## Milestone 6 · Review and validation
+
+Read the [review and measurements](REVIEW.md) and [post-MVP roadmap](ROADMAP.md). The public build includes the receptor mapping, pathway state retention, search ranking, accessibility and deep-link fixes. Production measurements run in review.yml. The recovery workflow tests the deployed version and verifies a restored bundle. Drive holds a separate source snapshot. No account data is included.
+
 ## Milestone 5 · Research workspace
 
 Use Literature for Europe PMC retrieval or Collections for named lists, notes and export. Guest data lasts for the open page. Sign in again after refresh to load your account. Existing cloud data takes precedence when signing in. Export guest lists before opening an existing account, then import the JSON to append them. Concurrent updates compare the library revision. Reload after a conflict.
@@ -38,7 +42,7 @@ Open the atlas at / and use the bottom action to move through pancreas, tissue, 
 
 ## Architecture decision
 
-One Next.js application uses strict TypeScript, React, Tailwind and responsive CSS. The explorer uses URL fragments for browser history. app/ reads the small FASTA on the server. components/ contains the atlas and lazy Cytoscape graph. data/atlas.ts validates curated entities and relationships with Zod. public/assets contains pinned scientific inputs. public/viewer.html isolates the Mol* runtime and styles in an iframe loaded on demand. This keeps the initial view independent of molecular code and external APIs. [Scientific sources and rights](SCIENCE.md) document the evidence. Persistent accounts and database infrastructure can wait for cross-device collections.
+One Next.js application uses strict TypeScript, React, Tailwind and responsive CSS. The explorer uses URL fragments for browser history. app/ reads the small FASTA on the server. components/ contains the atlas and lazy Cytoscape graph. data/atlas.ts validates curated entities and relationships with Zod. public/assets contains pinned scientific inputs. public/viewer.html isolates the Mol* runtime and styles in an iframe loaded on demand. This keeps the initial view independent of molecular code and external APIs. [Scientific sources and rights](SCIENCE.md) document the evidence. Supabase supports optional private collections.
 
 ## Verification
 
@@ -52,4 +56,4 @@ The anatomy is a 2D illustration. Tissue and islet use separate uncalibrated fie
 
 ## Next milestone
 
-Milestone 6: run independent scientific review, physical-device checks, accessibility audit and usability sessions.
+Arrange independent review and a consented usability pilot, then prioritize fixes from the observed failures. See [release gates](ROADMAP.md).
