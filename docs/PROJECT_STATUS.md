@@ -1,5 +1,13 @@
 # BioVerse | 24 December 2026
 
+## Milestone 5 · Research workspace
+
+Use Literature for Europe PMC retrieval or Collections for named lists, notes and export. Guest data lasts for the open page. Sign in again after refresh to load your account. Existing cloud data takes precedence when signing in. Export guest lists before opening an existing account, then import the JSON to append them. Concurrent updates compare the library revision. Reload after a conflict.
+
+Supabase BioVerse in Mumbai runs the private research_libraries table. Vercel production requires NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Never use an admin key. Use the migration in supabase/migrations on an empty project. Run the isolation SQL only on a test database. Configure the Auth site URL for production confirmation links and review the provider's mail limits before opening registration widely. The source archive excludes accounts, sessions and personal notes. Use Export JSON inside each account for private data portability.
+
+The Actions suites cover identifier ranking, licensed abstracts, live PMID lookup, library round trips, keyboard navigation, mobile widths and conditional loading. The cloud UI conflict test mocks Auth and PostgREST. Database ownership and optimistic writes were verified separately in a rolled-back transaction. No user confirmation email was sent. See Actions for run-specific results.
+
 ## Milestone 4 · Molecular workbench
 
 Open [insulin](https://bioverse-inky.vercel.app/#1mso), [inactive INSR](https://bioverse-inky.vercel.app/#1irk) or [active INSR](https://bioverse-inky.vercel.app/#1ir3). Choose a chain, resolved residue, ion or ligand to highlight and focus. Site 1162 visits the activation loop. Reset clears focus and selection while retaining the representation. Cartoon, ball and stick, and molecular surface apply to polymers. Ligands and ions retain separate styling.
@@ -40,8 +48,8 @@ One Next.js application uses strict TypeScript, React, Tailwind and responsive C
 
 The app runs on the Vercel Hobby project bioverse with Next.js defaults at the repository root. Verify account eligibility and [Hobby limits](https://vercel.com/docs/plans/hobby) first. The atlas needs no API keys. Check direct links, WebGL, and attribution on the preview before release.
 
-The anatomy is a 2D illustration. Tissue and islet use separate uncalibrated fields. The beta cell view is a mechanism diagram. Family-level pathway edges omit intermediates. Chromium tests cover simulated widths. Other engines still need review. Literature retrieval and collections remain outside this slice.
+The anatomy is a 2D illustration. Tissue and islet use separate uncalibrated fields. The beta cell view is a mechanism diagram. Family-level pathway edges omit intermediates. Chromium tests cover simulated widths. Other engines still need review. The literature route depends on Europe PMC availability.
 
 ## Next milestone
 
-Milestone 5: improve evidence discovery, keyboard navigation, accessibility and cross-browser coverage.
+Milestone 6: run independent scientific review, physical-device checks, accessibility audit and usability sessions.

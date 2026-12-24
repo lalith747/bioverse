@@ -35,3 +35,7 @@ The [coordinate audit](https://github.com/lalith747/bioverse/actions/runs/515206
 - [1IR3](https://www.rcsb.org/structure/1IR3), 1.90 Å, X-ray, chain A has five mutations reported by RCSB. Chain B is a peptide substrate. ANP is an ATP analogue. Magnesium and phosphotyrosines occur in the deposit. [Hubbard, EMBO Journal 1997](https://doi.org/10.1093/emboj/16.18.5572) describes the activation loop.
 
 Both receptor structures are isolated kinase constructs. The site control focuses author residue 1162 separately in each model. The views have independent camera orientations. Crystal differences cannot be attributed to phosphorylation alone.
+
+## Literature retrieval
+
+The Next.js server queries the [Europe PMC REST service](https://europepmc.org/RestfulWebService) for up to eight relevance-ranked MED records. Keywords match titles and abstracts. A numeric PMID selects one record. The open access filter restricts the result set. Abstracts are displayed only with explicit CC BY or CC0 labels. Links point to PubMed. A paper matching a keyword is a discovery result, independent of the curated evidence graph. Publication saves retain citation metadata and the PMID, excluding abstract text. Responses include retrieval date and may be cached at the edge.

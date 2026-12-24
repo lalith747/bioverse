@@ -96,7 +96,21 @@ export const edges = [
   link("signal","diabetes","ASSOCIATED_WITH","Insulin resistance reduces target tissue responses.","disease"),
   link("beta","diabetes","ASSOCIATED_WITH","Impaired secretion can limit compensation for insulin resistance.","review")
 ];
+function normalize(value:string){
+  return value.toLowerCase().replaceAll("β","beta").replaceAll("α","alpha")
+    .replaceAll("₃","3").replaceAll("signaling","signalling").replace(/[^a-z0-9]+/g," ").trim();
+}
+const index=records.map(item=>{
+  const terms=[item.name,item.id,...item.aliases,...item.external].map(normalize);
+  return {item,terms,description:normalize([...terms,item.type,item.summary,item.detail].join(" "))};
+});
 export function search(query:string){
-  const key=query.trim().toLowerCase();
-  return records.filter(item=>[item.name,item.id,...item.aliases,...item.external].some(term=>term.toLowerCase().includes(key)));
+  const key=normalize(query);
+  if(!key)return query.trim()?[]:records;
+  const tokens=key.split(" ");
+  return index.flatMap(({item,terms,description})=>{
+    if(!tokens.every(word=>description.includes(word)))return [];
+    const rank=terms.includes(key)?0:terms.some(t=>t.startsWith(key))?1:terms.some(t=>t.includes(key))?2:3;
+    return [{item,rank}];
+  }).sort((a,b)=>a.rank-b.rank).map(hit=>hit.item);
 }

@@ -1,8 +1,10 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {byId,edges,search,sources,type Entity} from "../data/atlas";
+import {byId,edges,records,search,sources,type Entity} from "../data/atlas";
 import {proteins} from "../data/proteins";
-import Pathway from "./Pathway";
+import dynamic from "next/dynamic";
+const Pathway=dynamic(()=>import("./Pathway"),{loading:()=> <p role="status">Loading pathway…</p>});
+const Research=dynamic(()=>import("./Research"),{ssr:false,loading:()=> <p role="status">Opening workspace…</p>});
 
 const groups=[
   ["Anatomy & cells","pancreas","tissue","islet","beta"],
@@ -159,47 +161,80 @@ export default function Explorer({sequence}:{sequence:string}){
   const [left,setLeft]=useState(true);
   const [right,setRight]=useState(true);
   const [query,setQuery]=useState("");
+  const [research,setResearch]=useState("");
+  const [opened,setOpened]=useState(false);
+  const [filter,setFilter]=useState("");
+  const results=search(query).filter(r=>!filter||r.type===filter);
+  function openResearch(section:string){
+    setOpened(true);setResearch(section);
+  }
   const dialog=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const update=()=>{
       const key=location.hash.slice(1);
       setId(byId.has(key)?key:"pancreas");
-      setPanel("");dialog.current?.close();
+      setPanel("");setResearch("");dialog.current?.close();
     };
     const keyboard=(e:KeyboardEvent)=>{
-      if((e.metaKey||e.ctrlKey)&&e.key==="k"){e.preventDefault();dialog.current?.showModal()}
+      if((e.metaKey||e.ctrlKey)&&e.key==="k"&&!document.querySelector("dialog[open]")){e.preventDefault();dialog.current?.showModal()}
       if(e.key==="Escape")setPanel("");
     };
     update();window.addEventListener("hashchange",update);window.addEventListener("keydown",keyboard);
     return ()=>{window.removeEventListener("hashchange",update);window.removeEventListener("keydown",keyboard)};
   },[]);
+  useEffect(()=>{
+    if(location.hash)document.querySelector<HTMLElement>("main h1")?.focus({preventScroll:true});
+  },[id]);
+  useEffect(()=>{
+    if(!panel)return;
+    const sheet=document.querySelector<HTMLElement>(".open");
+    sheet?.querySelector("button")?.focus();
+    const trap=(e:KeyboardEvent)=>{
+      if(e.key!=="Tab"||!sheet)return;
+      const links=Array.from(sheet.querySelectorAll<HTMLElement>("button,a,summary")).filter(el=>el.getClientRects().length);
+      if(!links.length)return;
+      const first=links[0],last=links[links.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    };
+    const media=matchMedia("(max-width:900px)");
+    const resize=()=>setPanel("");
+    media.addEventListener("change",resize);
+    document.addEventListener("keydown",trap);
+    return ()=>{
+      media.removeEventListener("change",resize);
+      document.removeEventListener("keydown",trap);
+      document.getElementById("show-"+panel)?.focus({preventScroll:true});
+    };
+  },[panel]);
   const item=byId.get(id)!;
   const next=stages[stages.indexOf(id)+1];
   const related=edges.filter(e=>e.from===id||e.to===id);
   const parent=id==="1ir3"||id==="1irk"?"insr":stages.includes(id)?stages[stages.indexOf(id)-1]:"signal";
   return <div className="shell">
-    <header><button className="mobile" onClick={()=>setPanel("tree")} aria-label="Open navigation">☰</button>
+    <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus()}}>Skip to atlas</a>
+    <header><button id="show-tree" className="mobile" onClick={()=>setPanel("tree")} aria-label="Open navigation">☰</button>
       <a href="#pancreas" className="brand"><span>✳</span> BioVerse</a>
-      <button className="search" onClick={()=>dialog.current?.showModal()}>⌕　Search atlas <kbd>⌘ K</kbd></button>
-      <span className="desktop">Human biology</span>
+      <button className="search" onClick={()=>dialog.current?.showModal()}><span>Search<span className="desktop"> atlas</span></span> <kbd>⌘ K</kbd></button>
+      <div className="research-actions"><button onClick={()=>openResearch("papers")}>Literature</button><button onClick={()=>openResearch("saved")}>Collections</button></div>
     </header>
     <div className="crumb">
-      <button className="desktop" aria-label="Toggle navigation" onClick={()=>setLeft(!left)}>◧</button>
+      <button className="desktop" aria-expanded={left} aria-label="Toggle navigation" onClick={()=>setLeft(!left)}>◧</button>
       <button aria-label="Back" onClick={()=>history.back()}>←</button><button aria-label="Forward" onClick={()=>history.forward()}>→</button>
       <a href="#pancreas">Atlas</a>{parent&&<><span> / </span><a href={"#"+parent}>{label(parent)}</a></>}<span> / </span><strong>{label(id)}</strong>
-      <button className="desktop ml-auto" aria-label="Toggle context" onClick={()=>setRight(!right)}>◨</button>
+      <button className="desktop ml-auto" aria-expanded={right} aria-label="Toggle context" onClick={()=>setRight(!right)}>◨</button>
     </div>
     <div className="workspace">
-      {panel&&<button className="shade mobile" aria-label="Close panel" onClick={()=>setPanel("")}/>}
-      <nav className={(left?"":"collapsed ")+(panel==="tree"?"open":"")}>
+      {panel&&<button className="shade mobile" tabIndex={-1} aria-label="Close panel" onClick={()=>setPanel("")}/>}
+      <nav aria-label="Biological navigation" className={(left?"":"collapsed ")+(panel==="tree"?"open":"")}>
         <button className="mobile close" onClick={()=>setPanel("")}>Close ×</button>
         {groups.map(([group,...ids])=><section key={group}><h3>{group}</h3>{ids.map(key=>
           <a key={key} aria-current={id===key?"page":undefined} onClick={()=>setPanel("")} href={"#"+key}>{label(key)}</a>)}</section>)}
       </nav>
-      <main key={id}>
-        <div className="title"><small>{item.type}　/　<i>{item.organism}</i></small><h1>{item.name}</h1></div>
+      <main key={id} id="content" tabIndex={-1}>
+        <div className="title"><small>{item.type}　/　<i>{item.organism}</i></small><h1 tabIndex={-1}>{item.name}</h1></div>
         <Visual item={item} sequence={sequence}/>
-        <footer><button className="mobile" onClick={()=>setPanel("context")}>Evidence & details</button>
+        <footer><button id="show-context" className="mobile" onClick={()=>setPanel("context")}>Evidence & details</button>
           <a className="next" href={"#"+(stages.includes(id)?next||"pancreas":"signal")}>{stages.includes(id)?next?label(next):"Pancreas":"Insulin signalling"}　→</a>
         </footer>
       </main>
@@ -219,10 +254,28 @@ export default function Explorer({sequence}:{sequence:string}){
         })}</section>
       </aside>
     </div>
-    <dialog ref={dialog} onClose={()=>setQuery("")} aria-label="Search atlas">
-      <div className="flex"><input autoFocus placeholder="Search by name, symbol or identifier" value={query} onChange={e=>setQuery(e.target.value)}/><button onClick={()=>dialog.current?.close()}>Close ×</button></div>
-      {search(query).map(result=><a className="result" key={result.id} href={"#"+result.id} onClick={()=>{dialog.current?.close();setPanel("")}}>{result.name}<small>{result.type} {result.external.join(" · ")}</small></a>)}
-      {!search(query).length&&<p>No matching atlas records.</p>}
+    <dialog ref={dialog} onClose={()=>{setQuery("");setFilter("")}} aria-label="Search atlas" onKeyDown={e=>{
+      const links=Array.from(dialog.current!.querySelectorAll<HTMLAnchorElement>(".result"));
+      if(!links.length||e.target instanceof HTMLSelectElement)return;
+      const index=links.indexOf(e.target as HTMLAnchorElement);
+      if(e.key==="Enter"&&e.target instanceof HTMLInputElement){e.preventDefault();links[0].click()}
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+        e.preventDefault();
+        const next=index<0?(e.key==="ArrowDown"?0:links.length-1):(index+(e.key==="ArrowDown"?1:-1)+links.length)%links.length;
+        links[next].focus();
+      }
+    }}>
+      <div className="flex"><input autoFocus aria-label="Search biological records" type="search" placeholder="Name, function or identifier" value={query} onChange={e=>setQuery(e.target.value)}/><button onClick={()=>dialog.current?.close()}>Close ×</button></div>
+      <div className="bar">
+        <select aria-label="Record type" value={filter} onChange={e=>setFilter(e.target.value)}>
+          <option value="">All types</option>
+          {Array.from(new Set(records.map(r=>r.type))).sort().map(type=><option key={type}>{type}</option>)}
+        </select>
+        <small role="status">{results.length} results</small>
+      </div>
+      {results.map(result=><a className="result" key={result.id} href={"#"+result.id} onClick={()=>{dialog.current?.close();setPanel("")}}>{result.name}<small>{result.type} · {result.external.join(" · ")||result.organism}</small><span>{result.summary}</span></a>)}
+      {!results.length&&<p>No matching records. Try a gene symbol, protein accession or PDB ID.</p>}
     </dialog>
+    {opened&&<Research item={item} view={research} change={setResearch} close={()=>setResearch("")}/>}
   </div>
 }

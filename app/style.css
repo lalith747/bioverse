@@ -123,3 +123,40 @@ figure{min-height:440px}
 .molecule{min-height:585px;margin-inline:3%}
 .molecule iframe{min-height:445px;border:1px solid var(--line);border-radius:5px}
 @media(max-width:650px){.structures a{padding:10px 6px;font-size:12px}.molecule{min-height:645px}.molecule iframe{min-height:475px}.structure-meta{font-size:12px}}
+
+:focus-visible{outline:3px solid #27609c;outline-offset:2px}
+h1:focus,main:focus{outline:none}
+.skip{position:fixed;top:-100px;background:white;padding:14px;z-index:20}
+.skip:focus{top:0}
+.research-actions,.bar{display:flex;align-items:center;gap:6px}
+.research-actions{color:var(--green);font-size:14px}
+.bar{margin:10px 0;flex-wrap:wrap}
+.result span{font-size:13px;color:#475349;display:block;margin-top:4px}
+.result:hover,.result:focus{background:#edf3ef}
+dialog{overscroll-behavior:contain;overflow-wrap:anywhere;color:#242724}
+dialog select,.research input:not([type=checkbox]),textarea{border:1px solid #94a298;border-radius:4px;padding:9px;max-width:100%;background:white}
+.research{width:min(680px,96vw);margin:5dvh auto;max-height:90dvh;padding:0 22px 20px}
+.research>.bar:first-child{position:sticky;top:0;background:white;z-index:2;padding-block:12px;border-bottom:1px solid var(--line);margin:0}
+.research button{border:1px solid #b9c6bf;border-radius:4px;font-size:14px;padding:9px 11px;color:#274937}
+.research button[aria-pressed=true],.research .primary{color:white;background:var(--green)}
+.research button:disabled{opacity:.7}
+.research input[type=email],.research input[type=password],textarea{width:100%;display:block;margin-block:10px}
+.research select{max-width:min(45vw,300px)}
+.research input[type=file]{display:block}
+.research .paper{padding-block:18px;border-top:1px solid var(--line);margin-top:12px}
+.paper>a{display:block;font:21px/1.3 Georgia,serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.paper p{font-size:14px;margin:8px 0}
+.paper small{display:block;margin-block:8px}
+.paper button{margin:8px 8px 0 0}
+.notice{color:#355c4b;font-weight:600;max-height:6em;overflow:auto}
+@media(max-width:650px){
+  .research{padding-inline:12px}
+  .research-actions{gap:0;font-size:12px}
+  header{gap:1px;padding-inline:4px}
+  header button,.search{font-size:12px;padding:5px;min-height:42px}
+  .brand{font-size:20px}
+  .brand span{display:none}
+  .research .bar input{min-width:120px}
+  dialog{font-size:14px}
+  dialog input,dialog select,textarea{font-size:16px}
+}

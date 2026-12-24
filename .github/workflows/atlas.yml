@@ -25,7 +25,7 @@ jobs:
         run: |
           npm run start &
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/ -o /dev/null
-          npx playwright test tests/journey.spec.ts --workers=1 --reporter=list
+          npx playwright test --config playwright.config.ts --workers=1 --reporter=list
       - uses: actions/upload-artifact@v4
         if: always()
         with:
