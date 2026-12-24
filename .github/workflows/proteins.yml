@@ -1,0 +1,30 @@
+name: Check reviewed human signalling records
+on:
+  push:
+    paths: ['.github/workflows/proteins.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Confirm reviewed human identifiers and canonical sequences
+        run: |
+          python - <<'PY'
+          import json, urllib.request, time
+          for accession in ['P06213','P35568','Q9Y4H2','P27986','P42336','P31751','O60343','P14672','P31749','O15530']:
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen('https://rest.uniprot.org/uniprotkb/'+accession+'.json',timeout=12) as response:
+                          entry=json.load(response)
+                      break
+                  except OSError:
+                      if attempt==2: raise
+                      time.sleep(2)
+              assert entry['organism']['taxonId']==9606 and entry['entryType'].startswith('UniProtKB reviewed')
+              gene=entry['genes'][0]['geneName']['value']
+              ids=[ref['id'] for ref in entry['uniProtKBCrossReferences'] if ref['database']=='GeneID']
+              print('VerifiedRecord',json.dumps([accession,gene,ids,entry['proteinDescription']['recommendedName']['fullName']['value'],entry['sequence']['value']]))
+          PY
