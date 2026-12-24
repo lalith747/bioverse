@@ -1,0 +1,83 @@
+@import "tailwindcss";
+:root{--green:#355c4b;--line:#e0e2dd;--muted:#606860;--paper:#faf9f6}
+body{font:15px/1.55 system-ui,sans-serif;color:#242724}
+button,a,summary,select{cursor:pointer}
+a{color:var(--green)}
+button:hover,a:hover,summary:hover{color:#863c38}
+button:disabled{opacity:.45;cursor:default}
+button{padding:6px 10px}
+h1,h2,.brand{font-family:Georgia,serif;letter-spacing:-.035em;line-height:1.12}
+h1{font-size:clamp(30px,3vw,46px);margin-top:5px}
+h2{font-size:27px;margin:14px 0}
+h3{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:650;margin-bottom:14px}
+small,figcaption{font-size:12px;color:var(--muted)}
+p{margin:12px 0}
+.shell{height:100dvh;display:flex;flex-direction:column}
+header,.crumb,.toolbar,footer{display:flex;align-items:center;gap:10px}
+header,.crumb{border-bottom:1px solid var(--line);padding:0 2vw;flex:none}
+header{height:68px;justify-content:space-between}
+.brand{font-size:29px;display:flex;align-items:center;gap:9px}
+.brand span{font:34px Georgia}
+.search{background:var(--paper);border:1px solid var(--line);border-radius:6px;color:var(--muted);width:36%;display:flex;justify-content:space-between;text-align:left}
+kbd{font-size:12px}
+.crumb,header .desktop{font-size:13px;color:var(--muted)}
+.crumb{height:45px;white-space:nowrap;overflow:auto}
+.crumb button{font-size:18px;padding:4px}
+.workspace{display:flex;min-height:0;flex:1}
+nav,aside,main{overflow:auto}
+nav{width:clamp(216px,19vw,290px);padding:30px 16px}
+nav section{margin-bottom:32px}
+nav h3{padding-left:12px}
+nav a{display:block;padding:10px 12px;color:#424a44;border-left:2px solid transparent;font-size:14px}
+nav a[aria-current]{background:#eaf0eb;color:var(--green);border-color:var(--green);font-weight:600}
+aside{width:clamp(285px,25vw,400px);padding:30px 24px;font-size:14px}
+aside section{border-top:1px solid var(--line);margin-top:23px;padding-top:21px}
+.source,.source small,.result,.result small{display:block}
+.source{margin-bottom:14px;font-weight:550}
+.source small{font-weight:400;margin-top:3px}
+details{padding:9px 0;border-bottom:1px solid var(--line)}
+details .source{margin-top:10px}
+.mobile,.collapsed{display:none}
+main{flex:1;min-width:0;background:var(--paper);border-inline:1px solid var(--line);display:flex;flex-direction:column}
+.title{padding:22px 5% 14px}
+figure,.molecule,.pathway{min-height:350px;display:flex;flex:1;flex-direction:column;margin:0 5%;gap:8px}
+.toolbar{font-size:13px;gap:0;border-top:1px solid var(--line);color:var(--muted)}
+.toolbar span{margin-right:auto}
+.toolbar button{min-width:38px;font-size:16px;color:var(--green)}
+.frame{overflow:auto;flex:1;min-height:0;background:white}
+.frame img{display:block;max-width:none;object-fit:contain}
+figcaption{text-align:center}
+footer{padding:17px 5%;justify-content:space-between;margin-top:auto}
+.next{background:var(--green);color:white;border-radius:5px;padding:11px 18px;margin-left:auto;font-size:14px}
+.next:hover{color:white;background:#244334}
+article{padding:24px 5%;max-width:720px;margin:auto;width:100%}
+.segment{padding:9px 14px;border-left:3px solid #d1d6cf;font-size:13px}
+.mature,.step{background:#e5eee7;color:var(--green);border-color:var(--green)}
+code{display:block;overflow-wrap:anywhere;font-size:15px;letter-spacing:.05em}
+.step,.arrow{text-align:center;padding:12px}
+.arrow{color:var(--green);font-size:21px}
+iframe,.graph{width:100%;flex:1;background:white;min-height:330px}
+.molecule,.pathway{min-height:440px;flex:auto}
+.pathway select{border:1px solid #b3bdb3;padding:6px}
+.pathway p{margin:2px 0;font-size:14px}
+dialog{margin:10vh auto;width:min(530px,94vw);padding:20px;max-height:75dvh;border-radius:8px}
+dialog::backdrop,.shade{background:#142b2355}
+input{min-width:0;flex:1;padding:10px}
+.result{padding:10px;border-top:1px solid var(--line)}
+@media(max-width:900px){
+.desktop,nav,aside,kbd{display:none}
+.mobile{display:block}
+header{height:56px;gap:4px}
+.brand{font-size:23px;margin-right:auto}
+.search{width:auto;font-size:13px}
+.crumb{font-size:12px;gap:6px}
+.shade{position:fixed;inset:0;z-index:2}
+.open{display:block;position:fixed;background:white;z-index:3;bottom:0;left:0}
+nav.open{height:100dvh;width:min(85vw,320px)}
+aside.open{width:100%;max-height:80dvh;border-radius:16px 16px 0 0}
+.close{float:right}
+.title{padding-top:15px}
+footer{font-size:13px;padding-inline:3%;position:sticky;bottom:0;background:var(--paper);z-index:1}
+.next{padding:11px;font-size:13px}
+.molecule{margin:0 2%;min-height:465px}
+}
