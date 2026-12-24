@@ -61,3 +61,14 @@ test("each pathway reaction is reachable from insulin and leads to GLUT4",()=>{
   assert.equal(pathway.length,12);
   assert.equal(edges.filter(e=>e.to==="pi3k"&&e.kind==="PART_OF").length,2);
 });
+
+test("experimental structures retain protein links and evidence",()=>{
+  const structures=records.filter(item=>item.type==="Molecular structure");
+  assert.equal(structures.length,3);
+  for(const item of structures){
+    const link=edges.find(e=>e.to===item.id&&e.kind==="HAS_STRUCTURE");
+    assert.equal(link?.from,item.id==="1mso"?"insulin":"insr");
+    assert.equal(sources[item.refs[0]][1],"https://www.rcsb.org/structure/"+item.id.toUpperCase());
+    assert.match(sources[item.refs[1]][1],/^https:\/\/doi.org\//);
+  }
+});

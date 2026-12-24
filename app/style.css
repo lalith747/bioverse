@@ -113,3 +113,13 @@ figure{min-height:440px}
 .sequence{background:white;padding:12px;margin-top:16px}
 .sequence code{max-height:240px;overflow:auto;padding-block:12px;font-size:13px}
 @media(max-width:600px){.pathway{margin-inline:3%;min-height:620px}.pathway .graph{min-height:245px}.switches button{font-size:13px;padding-inline:10px}}
+
+.structures,.structure-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.structures{margin-block:5px}
+.structures a{padding:9px 10px;border:1px solid #c3cec7;border-radius:5px;background:white;font-size:13px}
+.structures a[aria-current]{background:#355c4b;color:white}
+.structure-meta{justify-content:space-between;font-size:13px;color:#4e5851}
+.structure-meta a{text-decoration:underline;text-underline-offset:3px}
+.molecule{min-height:585px;margin-inline:3%}
+.molecule iframe{min-height:445px;border:1px solid var(--line);border-radius:5px}
+@media(max-width:650px){.structures a{padding:10px 6px;font-size:12px}.molecule{min-height:645px}.molecule iframe{min-height:475px}.structure-meta{font-size:12px}}

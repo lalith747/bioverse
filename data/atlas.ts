@@ -22,6 +22,10 @@ export const sources: Record<string,readonly [string,string,string]> = {
   insulin: ["UniProt · P01308", "https://www.uniprot.org/uniprotkb/P01308/entry", "Reviewed protein"],
   processing: ["Reactome · R-HSA-264893", "https://reactome.org/content/detail/R-HSA-264893", "Database annotation"],
   receptor: ["Reactome · R-HSA-74752", "https://reactome.org/content/detail/R-HSA-74752", "Curated pathway"],
+  irk:["RCSB PDB · 1IRK","https://www.rcsb.org/structure/1IRK","X-ray diffraction · 2.10 Å"],
+  ir3:["RCSB PDB · 1IR3","https://www.rcsb.org/structure/1IR3","X-ray diffraction · 1.90 Å"],
+  inactive:["Hubbard et al. · Insulin receptor kinase domain · PMID 7997262","https://doi.org/10.1038/372746a0","Nature · 1994"],
+  active:["Hubbard · Activated insulin receptor kinase · PMID 9312016","https://doi.org/10.1093/emboj/16.18.5572","EMBO Journal · 1997"],
   pdb: ["RCSB PDB · 1MSO", "https://www.rcsb.org/structure/1MSO", "Experimental structure"],
   paper: ["The structure of T6 human insulin at 1.0 Å resolution · PMID 12595704", "https://doi.org/10.1107/S0907444902023685", "X-ray crystallography"],
   disease: ["NIDDK · Type 2 diabetes", "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes", "Educational review"]
@@ -45,6 +49,8 @@ export const records = [
   record("beta","Pancreatic β cell","Cell type","A glucose-sensitive endocrine cell that stores insulin in secretory granules.","Glucose metabolism raises the ATP-to-ADP ratio. ATP-sensitive potassium channels close, depolarizing the membrane. Voltage-gated calcium channels open and calcium entry triggers granule fusion.",["review","insulin","stain"],["beta cell","secretion","KATP"]),
   record("ins","INS","Gene","The human insulin gene encodes preproinsulin, the precursor of insulin.","Beta cells translate INS messenger RNA into a 110-residue precursor. Removing its signal peptide produces proinsulin. Further processing releases C-peptide and mature insulin.",["gene","processing","insulin"],["insulin gene"],["3630"]),
   record("insulin","Insulin","Protein","A peptide hormone released by beta cells that activates the insulin receptor.","Mature insulin consists of a 21-residue A chain and a 30-residue B chain linked by disulfide bonds. The precursor also contains a signal peptide and a connecting segment.",["insulin","processing","pdb"],["preproinsulin","INS"],["P01308"]),
+  record("1irk","INSR kinase · 1IRK","Molecular structure","Autoinhibited human insulin receptor kinase domain, captured by X-ray diffraction at 2.10 Å.","Chain A covers the intracellular kinase domain only. Tyr1162 occupies the active site. RCSB reports no mutations. EMC is an ethyl mercury ion in the crystal.",["irk","inactive","P06213"],["INSR","Tyr1162","EMC","autoinhibited"],["1IRK","7997262"]),
+  record("1ir3","INSR kinase · 1IR3","Molecular structure","Phosphorylated human receptor kinase domain with a substrate peptide and ATP analogue, resolved at 1.90 Å.","Chain A is an engineered kinase domain with five mutations reported by RCSB. Chain B is a substrate peptide. PTR denotes phosphotyrosine. The crystal includes ANP and magnesium. The extracellular receptor is absent.",["ir3","active","P06213"],["INSR","PTR","ANP","phosphorylated","ATP analogue"],["1IR3","9312016"]),
   record("1mso","Human insulin · 1MSO","Molecular structure","Experimental T₆ human insulin crystal structure determined by X-ray diffraction at 1.00 Å.","The asymmetric unit contains two mature insulin molecules (A/B and C/D) and zinc ions. The signal peptide and C-peptide are absent. Crystal packing differs from the circulating state.",["pdb","paper"],["zinc","T6"],["1MSO","12595704"]),
   record("signal","Insulin signalling","Pathway","Insulin binding starts a signalling cascade in target cells.","In skeletal muscle and adipose tissue this branch promotes GLUT4 delivery to the cell surface. In liver, insulin regulates glucose production and storage through other mechanisms.",["insulin","receptor","lipid","traffic","tissues"],["signaling","muscle","adipose"],["R-HSA-74752"]),
   ...proteins.flatMap(p=>[
@@ -82,6 +88,8 @@ export const edges = [
   link("beta","islet","PART_OF","Beta cells are endocrine cells in islets.","atlas"),
   link("ins","beta","EXPRESSED_IN","Beta cells express the insulin gene.","gene"),
   link("ins","insulin","ENCODES","INS encodes the precursor of mature insulin.","insulin"),
+  link("insr","1irk","HAS_STRUCTURE","Autoinhibited kinase domain, chain A.","irk"),
+  link("insr","1ir3","HAS_STRUCTURE","Engineered phosphorylated kinase domain, chain A.","ir3"),
   link("insulin","1mso","HAS_STRUCTURE","The crystal contains processed human insulin.","pdb"),
   ...Array.from(new Set(pathway.flatMap(edge=>[edge.from,edge.to]))).map(id=>link(id,"signal","PARTICIPATES_IN","Component of the muscle and adipose signalling branch.",byId.get(id)!.refs[0])),
   ...pathway,

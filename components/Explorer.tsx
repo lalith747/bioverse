@@ -6,12 +6,13 @@ import Pathway from "./Pathway";
 
 const groups=[
   ["Anatomy & cells","pancreas","tissue","islet","beta"],
-  ["Gene & protein","ins","insulin","1mso"],
+  ["Gene & protein","ins","insulin"],
+  ["Molecular workbench","1mso","1irk","1ir3"],
   ["Mechanisms","signal","diabetes"],
   ["Signal proteins",...proteins.map(p=>p.id)]
 ];
 const stages=["pancreas","tissue","islet","beta","ins","insulin","1mso","signal","diabetes"];
-const names:Record<string,string>={beta:"Beta cell",ins:"INS gene",insulin:"Insulin protein","1mso":"1MSO structure"};
+const names:Record<string,string>={"1irk":"1IRK · Inactive","1ir3":"1IR3 · Active",beta:"Beta cell",ins:"INS gene",insulin:"Insulin protein","1mso":"1MSO structure"};
 const label=(id:string)=>names[id]??byId.get(id)!.name;
 const plates = {
   pancreas: {
@@ -87,11 +88,26 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
   const {id}=item;
   if(id==="beta")return <Secretion/>;
   if(id==="pancreas"||id==="tissue"||id==="islet")return <Plate id={id}/>;
-  if(id==="1mso")return <div className="molecule">
-    <iframe title="Interactive 1MSO structure" src="/viewer.html"/>
-    <small>Drag to rotate · Scroll to zoom · Shift-drag to pan · Select residues in the sequence strip</small>
-    <a href="https://www.rcsb.org/3d-view/1MSO" target="_blank" rel="noreferrer">Open at RCSB ↗</a>
-  </div>;
+  if(item.type==="Molecular structure"){
+    const insulin=id==="1mso";
+    const code=id.toUpperCase();
+    return <section className="molecule">
+      <div className="structures" aria-label="Experimental structures">
+        {["1mso","1irk","1ir3"].map(key=><a key={key} href={"#"+key} aria-current={key===id?"page":undefined}>{key==="1mso"?"1MSO · Insulin":label(key)}</a>)}
+      </div>
+      <div className="structure-meta">
+        <span>X-ray · {insulin?"1.00 Å · Mature insulin":id==="1irk"?"2.10 Å · Kinase domain":"1.90 Å · Kinase domain · 5 mutations"}</span>
+        <a href={insulin?"#insulin":"#insr"}>{insulin?"Insulin":"INSR"} protein →</a>
+      </div>
+      <iframe title={"Interactive "+code+" structure"} src={insulin?"/viewer.html":"/viewer.html?id="+id}/>
+      <small>Drag to rotate · Scroll or pinch to zoom · Shift-drag to pan</small>
+      <div className="structure-meta">
+        <a href={"https://www.rcsb.org/structure/"+code} target="_blank" rel="noreferrer">RCSB PDB ↗</a>
+        <a href={sources[item.refs[1]][1]} target="_blank" rel="noreferrer">Primary paper ↗</a>
+        <a href={"/assets/"+id+".cif"} download>mmCIF ↓</a>
+      </div>
+    </section>
+  }
   if(id==="signal")return <Pathway/>;
   if(id==="ins"||id==="insulin")return <article>
     <div className="record-links"><a href={id==="ins"?"#insulin":"#ins"}>{id==="ins"?"Insulin protein":"INS gene"}</a><a href="#signal">Signalling pathway</a><a href="#1mso">3D · 1MSO</a></div>
@@ -116,6 +132,7 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
       <a href="#signal">← Pathway</a>
       {protein&&<a href={isGene?"#"+protein.id:"#gene-"+protein.id}>{isGene?protein.label+" protein":protein.symbol+" gene"} →</a>}
     </div>
+    {product==="insr"&&<div className="structures"><a href="#1irk">1IRK · Inactive</a><a href="#1ir3">1IR3 · Active</a></div>}
     <h2>{item.summary}</h2>
     <p>{item.detail}</p>
     {protein&&<>
@@ -159,7 +176,7 @@ export default function Explorer({sequence}:{sequence:string}){
   const item=byId.get(id)!;
   const next=stages[stages.indexOf(id)+1];
   const related=edges.filter(e=>e.from===id||e.to===id);
-  const parent=stages.includes(id)?stages[stages.indexOf(id)-1]:"signal";
+  const parent=id==="1ir3"||id==="1irk"?"insr":stages.includes(id)?stages[stages.indexOf(id)-1]:"signal";
   return <div className="shell">
     <header><button className="mobile" onClick={()=>setPanel("tree")} aria-label="Open navigation">☰</button>
       <a href="#pancreas" className="brand"><span>✳</span> BioVerse</a>

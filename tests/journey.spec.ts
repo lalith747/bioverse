@@ -109,3 +109,58 @@ test("All signalling products, linked genes and PI3K subunits",async({page})=>{
   await expect(page.locator('.connection a[href="#pik3ca"]')).toBeVisible();
   await expect(page.locator('.connection a[href="#pik3r1"]')).toBeVisible();
 });
+
+for(const width of [1440,390]){
+  test("Molecular controls at "+width,async({page})=>{
+    test.setTimeout(180000);
+    await page.setViewportSize({width,height:900});
+    page.on("pageerror",e=>console.error(e.message));
+    page.on("console",msg=>{if(msg.type()==="error")console.error(msg.text().slice(0,500))});
+    await page.route("**/viewer.html*",async route=>{
+      const response=await route.fetch();
+      const html=await response.text();
+      await route.fulfill({response,body:html.replace("document.body.dataset.ready","window.plugin = plugin; document.body.dataset.ready")});
+    });
+    await page.goto((process.env.ATLAS_URL??"http://127.0.0.1:3000/")+"#1mso");
+    for(const [code,count,site,ion] of [["1mso",4,"A:1","ZN"],["1irk",1,"A:1162","EMC"],["1ir3",2,"A:1162","ANP"]] as const){
+      await page.locator(".molecule .structures a[href='#"+code+"']").click();
+      const frame=page.frameLocator('iframe[title*="'+code.toUpperCase()+'"]');
+      const body=frame.locator("body");
+      await expect(body).toHaveAttribute("data-ready","true",{timeout:30000});
+      const chain=frame.locator("#chain");
+      const selected=()=>body.evaluate(()=> (window as any).plugin.managers.structure.selection.stats.elementCount);
+      await expect(chain.locator("option")).toHaveCount(count+1);
+      await chain.selectOption("A");
+      await expect.poll(selected).toBeGreaterThan(50);
+      const chainAtoms=await selected();
+      if(code==="1mso")await frame.locator("#residue").selectOption(site);
+      else await frame.locator("#site").click();
+      await expect(frame.locator("output")).toContainText(code==="1mso"?"GLY 1":code==="1irk"?"TYR 1162":"PTR 1162");
+      await expect.poll(selected).toBeLessThan(chainAtoms);
+      expect(await selected()).toBeGreaterThan(0);
+      const option=frame.locator("#ligand option").filter({hasText:ion}).first();
+      await frame.locator("#ligand").selectOption(await option.getAttribute("value")??"");
+      await expect(frame.locator("output")).toContainText(ion);
+      expect(await selected()).toBeGreaterThan(0);
+      await frame.locator("#reset").click();
+      await expect.poll(selected).toBe(0);
+      for(const style of ["ball-and-stick","molecular-surface","cartoon"]){
+        await frame.locator("#mode").selectOption(style);
+        await expect(body).toHaveAttribute("data-mode",style,{timeout:30000});
+        const actual=await body.evaluate(()=>{
+          const components=(window as any).plugin.managers.structure.hierarchy.current.structures[0].components;
+          return components[0].representations.map((r:any)=>r.cell.transform.params.type.name);
+        });
+        expect(actual).toEqual([style]);
+      }
+    }
+    await page.locator(".structure-meta a").first().click();
+    await expect(page.locator("h1")).toHaveText("INSR");
+    await expect(page.locator('.record .structures a')).toHaveCount(2);
+  });
+}
+test("WebGL fallback retains the experimental source",async({page})=>{
+  await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(()=>null) as any});
+  await page.goto((process.env.ATLAS_URL??"http://127.0.0.1:3000/")+"#1irk");
+  await expect(page.frameLocator("iframe").locator("#status a")).toHaveAttribute("href","https://www.rcsb.org/3d-view/1IRK");
+});

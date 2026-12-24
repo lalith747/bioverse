@@ -1,5 +1,11 @@
 # BioVerse | 24 December 2026
 
+## Milestone 4 · Molecular workbench
+
+Open [insulin](https://bioverse-inky.vercel.app/#1mso), [inactive INSR](https://bioverse-inky.vercel.app/#1irk) or [active INSR](https://bioverse-inky.vercel.app/#1ir3). Choose a chain, resolved residue, ion or ligand to highlight and focus. Site 1162 visits the activation loop. Reset clears focus and selection while retaining the representation. Cartoon, ball and stick, and molecular surface apply to polymers. Ligands and ions retain separate styling.
+
+The cloud tests check the live Mol* selection atom count, representation state, structure links and WebGL fallback, alongside the previous journeys. See Actions for the results at each revision. See SCIENCE.md for coverage limits. Physical phones and low-memory GPUs still need direct review.
+
 ## Milestone 3 · Insulin signalling
 
 [Pathway](https://bioverse-inky.vercel.app/#signal) · [AKT2](https://bioverse-inky.vercel.app/#akt) · [SLC2A4 gene](https://bioverse-inky.vercel.app/#gene-glut4)
@@ -34,8 +40,8 @@ One Next.js application uses strict TypeScript, React, Tailwind and responsive C
 
 The app runs on the Vercel Hobby project bioverse with Next.js defaults at the repository root. Verify account eligibility and [Hobby limits](https://vercel.com/docs/plans/hobby) first. The atlas needs no API keys. Check direct links, WebGL, and attribution on the preview before release.
 
-The anatomy is a 2D illustration. Tissue and islet use separate uncalibrated fields. The beta cell view is a mechanism diagram. Family-level pathway edges omit intermediates. Tests do not cover physical touch hardware, individual ligand selection, the full range of Mol* representations or all browser engines. Literature retrieval and collections remain outside this slice.
+The anatomy is a 2D illustration. Tissue and islet use separate uncalibrated fields. The beta cell view is a mechanism diagram. Family-level pathway edges omit intermediates. Chromium tests cover simulated widths. Other engines still need review. Literature retrieval and collections remain outside this slice.
 
 ## Next milestone
 
-Milestone 4: extend structure selection and residue controls, then test experimental coverage and physical touch devices.
+Milestone 5: improve evidence discovery, keyboard navigation, accessibility and cross-browser coverage.

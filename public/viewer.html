@@ -1,24 +1,183 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>1MSO · Mol*</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BioVerse · Molecular workbench</title>
 <link rel="stylesheet" href="/molstar.css">
-<style>body{margin:0;font:14px system-ui;color:#355c4b}#view{position:absolute;inset:0}#status{position:absolute;top:45%;width:100%;text-align:center;background:white;padding:12px 0} </style>
-</head><body><div id="view"></div><div id="status" role="status">Loading experimental coordinates…</div>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px system-ui;color:#324a40;height:100dvh;display:flex;flex-direction:column}
+#view{position:relative;flex:1;min-height:150px}
+#status{position:absolute;inset:40% 0 auto;text-align:center;background:white;padding:12px;z-index:10}
+fieldset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:9px;border:0;border-bottom:1px solid #dde3de;margin:0;min-width:0}
+label{font-size:11px;font-weight:600;min-width:0}
+select,button{font:13px system-ui;background:white;color:#243f33;border:1px solid #c4cfc7;border-radius:4px;padding:6px;cursor:pointer;min-height:36px}
+select{display:block;width:100%;margin-top:3px}
+.controls{display:flex;align-items:center;gap:6px;padding:7px;border-top:1px solid #e0e2dd}
+.controls output{flex:1;font-size:12px}
+.controls button{background:#355c4b;color:white}
+@media(max-width:500px){fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}.controls button{font-size:12px}}
+</style></head>
+<body>
+<fieldset disabled>
+  <label>Representation<select id="mode"><option value="cartoon">Cartoon</option><option value="ball-and-stick">Ball and stick</option><option value="molecular-surface">Surface</option></select></label>
+  <label>Chain<select id="chain"><option value="">All chains</option></select></label>
+  <label>Residue<select id="residue"><option value="">All residues</option></select></label>
+  <label>Ligand / ion<select id="ligand"><option value="">None</option></select></label>
+</fieldset>
+<div id="view"></div>
+<div id="status" role="status">Loading experimental coordinates…</div>
+<div class="controls"><output aria-live="polite">Author residue numbers</output><button id="site" hidden>Site 1162</button><button id="reset" disabled>Reset view</button></div>
 <script src="/molstar.js"></script>
 <script>
+const requested=new URLSearchParams(location.search).get("id");
+const id=["1irk","1ir3"].includes(requested)?requested:"1mso";
+const select=key=>document.getElementById(key);
+const chain=select("chain"), residue=select("residue"), ligand=select("ligand"), mode=select("mode");
+const output=document.querySelector("output");
+const fieldset=document.querySelector("fieldset");
+
+// OrderedSet indices are offsets into the unit, not global atom identifiers.
+function indexStructure(structure){
+  const chains=new Map(), ligands=new Map();
+  for(const unit of structure.units){
+    const h=unit.model.atomicHierarchy;
+    const entity=unit.model.entities;
+    const groups=new Map();
+    unit.elements.forEach((atom,offset)=>{
+      const r=h.residueAtomSegments.index[atom];
+      const c=h.chainAtomSegments.index[atom];
+      const entityIndex=entity.getEntityIndex(h.chains.label_entity_id.value(c));
+      const type=entity.data.type.value(entityIndex);
+      if(type==="water")return;
+      const author=h.chains.auth_asym_id.value(c);
+      const code=h.atoms.label_comp_id.value(atom);
+      const number=h.residues.auth_seq_id.value(r)+h.residues.pdbx_PDB_ins_code.value(r);
+      if(!groups.has(r)){
+        const group={unit,indices:[],author,number,code};
+        groups.set(r,group);
+        if(type==="polymer"){
+          if(!chains.has(author))chains.set(author,[]);
+          chains.get(author).push(group);
+        }else ligands.set(code+" · "+author+" "+number,group);
+      }
+      groups.get(r).indices.push(offset);
+    });
+  }
+  return {chains,ligands};
+}
+function lociFor(structure,groups){
+  const offsets=new Map();
+  for(const group of groups){
+    if(!offsets.has(group.unit))offsets.set(group.unit,[]);
+    offsets.get(group.unit).push(...group.indices);
+  }
+  const elements=Array.from(offsets,([unit,indices])=>({unit,indices:Int32Array.from(indices)}));
+  return {kind:"element-loci",structure,elements};
+}
 async function render(){
-  if(!document.createElement('canvas').getContext('webgl2')) throw Error('WebGL unavailable');
-  const viewer=await molstar.Viewer.create('view',{
-    layoutIsExpanded:false, layoutShowControls:true, layoutShowLeftPanel:false,
-    layoutShowRightPanel:false, layoutShowLog:false, layoutShowSequence:true,
-    viewportShowExpand:false, viewportShowControls:true, viewportShowAnimation:false
+  if(!document.createElement("canvas").getContext("webgl2"))throw Error("WebGL 2 unavailable");
+  const viewer=await molstar.Viewer.create("view",{
+    layoutIsExpanded:false,layoutShowControls:false,layoutShowLeftPanel:false,
+    layoutShowRightPanel:false,layoutShowLog:false,layoutShowSequence:false,
+    viewportShowExpand:false,viewportShowControls:false,viewportShowAnimation:false
   });
-  await viewer.loadStructureFromUrl('/assets/1mso.cif','mmcif',false,{assemblyId:'deposited'});
-  if(!viewer.plugin.managers.structure.hierarchy.current.structures.length) throw Error('Missing model');
-  document.getElementById('status').remove();
-  document.body.dataset.ready='true';
+  const plugin=viewer.plugin;
+  const builders=plugin.builders.structure;
+  const data=await plugin.builders.data.download({url:"/assets/"+id+".cif"});
+  const trajectory=await builders.parseTrajectory(data,"mmcif");
+  const model=await builders.createModel(trajectory);
+  const root=await builders.createStructure(model,{name:"model",params:{}});
+  const structure=root.obj.data;
+  const polymer=await builders.tryCreateComponentFromStatic(root,"polymer");
+  let representation;
+  async function display(type){
+    const next=await builders.representation.addRepresentation(polymer,{type,color:"chain-id"});
+    if(!next.obj)throw Error("Representation unavailable");
+    if(representation)await plugin.state.data.build().delete(representation.ref).commit();
+    representation=next;
+    document.body.dataset.mode=type;
+  }
+  await display("cartoon");
+  for(const type of ["ligand","ion"]){
+    const component=await builders.tryCreateComponentFromStatic(root,type);
+    if(component)await builders.representation.addRepresentation(component,{type:"ball-and-stick",color:"element-symbol"});
+  }
+  const {chains,ligands}=indexStructure(structure);
+  const selection=plugin.managers.structure.selection;
+  for(const key of chains.keys())chain.add(new Option("Chain "+key,key));
+  for(const key of ligands.keys())ligand.add(new Option(key,key));
+  function fillResidues(){
+    residue.length=1;
+    for(const [key,groups] of chains){
+      if(chain.value&&key!==chain.value)continue;
+      for(const group of groups){
+        residue.add(new Option(key+" · "+group.code+" "+group.number,key+":"+group.number));
+      }
+    }
+  }
+  function focus(groups,label){
+    selection.clear();
+    plugin.managers.structure.focus.clear();
+    if(!groups.length)plugin.canvas3d.requestCameraReset({durationMs:200});
+    else{
+      const loci=lociFor(structure,groups);
+      selection.fromLoci("set",loci);
+      if(groups.length===1)plugin.managers.structure.focus.setFromLoci(loci);
+      plugin.managers.camera.focusLoci(loci,{durationMs:200,minRadius:6});
+    }
+    output.textContent=label;
+  }
+  function selectChain(){
+    ligand.value="";
+    fillResidues();
+    const groups=chains.get(chain.value)||[];
+    focus(groups,groups.length?"Chain "+chain.value+" · "+groups.length+" resolved residues":"All chains · Author numbering");
+  }
+  function selectResidue(){
+    if(!residue.value)return selectChain();
+    const [key,num]=residue.value.split(":");
+    const group=chains.get(key).find(r=>r.number===num);
+    ligand.value="";
+    focus([group],"Chain "+key+" · "+group.code+" "+num);
+  }
+  chain.onchange=selectChain;
+  residue.onchange=selectResidue;
+  ligand.onchange=()=>{
+    const group=ligands.get(ligand.value);
+    chain.value="";
+    fillResidues();
+    focus(group?[group]:[],ligand.value||"All chains");
+  };
+  mode.onchange=async()=>{
+    fieldset.disabled=true;
+    try{await display(mode.value)}
+    catch(error){
+      console.error(error);
+      mode.value=document.body.dataset.mode;
+      output.textContent="Style unavailable. Try another representation.";
+    }finally{fieldset.disabled=false}
+  };
+  if(id!=="1mso"){
+    select("site").hidden=false;
+    select("site").onclick=()=>{
+      chain.value="A";
+      fillResidues();
+      residue.value="A:1162";
+      selectResidue();
+    };
+  }
+  select("reset").onclick=()=>{chain.value="";selectChain()};
+  select("reset").disabled=false;
+  fillResidues();
+  plugin.canvas3d.requestCameraReset({durationMs:0});
+  fieldset.disabled=false;
+  select("status").remove();
+  document.body.dataset.ready="true";
 }
 render().catch(error=>{
   console.error(error);
-  document.getElementById('status').innerHTML='3D rendering unavailable. <a target="_blank" href="https://www.rcsb.org/3d-view/1MSO">View 1MSO at RCSB</a>';
+  select("status").innerHTML='3D unavailable. <a target="_blank" rel="noreferrer" href="https://www.rcsb.org/3d-view/'+id.toUpperCase()+'">Explore '+id.toUpperCase()+' at RCSB ↗</a>';
 });
 </script></body></html>
