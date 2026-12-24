@@ -12,7 +12,7 @@ for(const width of [1440,390]){
     });
     page.on("pageerror",e=>console.log(e.message));
     page.on("console",msg=>{if(msg.type()==="error") console.log(msg.text().slice(0,400))});
-    await page.goto("http://127.0.0.1:3000/");
+    await page.goto(process.env.ATLAS_URL ?? "http://127.0.0.1:3000/");
     const title=page.locator("h1");
     await expect(title).toHaveText("Pancreas");
     await page.getByLabel("Zoom in").click();
@@ -31,7 +31,7 @@ for(const width of [1440,390]){
         await expect(page.locator(".plate-note")).toContainText("beta cells");
       }
       if(name==="Pancreatic β cell"){
-        await page.getByText("Granule fusion").click();
+        await page.getByRole("button",{name:/Granule fusion/}).click();
         await expect(page.locator(".phase p")).toContainText("release insulin");
       }
       if(name==="Insulin") await expect(page.locator(".mature code")).toHaveCount(2);

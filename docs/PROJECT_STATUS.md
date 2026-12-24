@@ -1,5 +1,13 @@
 # BioVerse | 24 December 2026
 
+## Milestone 2 · Anatomical and cellular exploration
+
+[Production atlas](https://bioverse-inky.vercel.app/) · [Human islet](https://bioverse-inky.vercel.app/#islet) · [Secretion](https://bioverse-inky.vercel.app/#beta)
+
+The labelled anatomy view now leads to a tissue field, a separately sourced human insulin/glucagon double stain with interactive markers, and four selectable secretion steps. Each view includes provenance. The original specimens have no documented donor match. Physical-device and external scientific review remain pending.
+
+GitHub Actions runs cloud builds. Vercel follows main. The recovery workflow builds a Git bundle, verifies a restore and includes the pinned human micrograph with the source. Rebuild the extracted source in the cloud with npm ci and npm run build. Use SHA256SUMS from the archive root to verify files. See the Actions runs for release-specific results.
+
 ## Milestone 1 complete
 
 The original workspace and GitHub repository search yielded no existing BioVerse implementation. The new private repository contains the foundation and a working vertical slice. The product hypothesis is that connected visual navigation reduces the effort of following an insulin mechanism. User research is still needed.
@@ -16,10 +24,10 @@ One Next.js application uses strict TypeScript, React, Tailwind and responsive C
 
 ## Deployment and limits
 
-The app ran on the GitHub-hosted runner during tests. No persistent deployment exists. For a noncommercial preview, import this private repository into Vercel with Next.js defaults, Node 24 and the repository root. Verify account eligibility and [Hobby limits](https://vercel.com/docs/plans/hobby) first. The atlas needs no API keys. Check direct links, WebGL, and attribution on the preview before release.
+The app runs on the Vercel Hobby project bioverse with Next.js defaults at the repository root. Verify account eligibility and [Hobby limits](https://vercel.com/docs/plans/hobby) first. The atlas needs no API keys. Check direct links, WebGL, and attribution on the preview before release.
 
-The anatomy is a 2D illustration. Tissue and islet share one uncalibrated micrograph. The beta cell view is a mechanism diagram. Family-level pathway edges omit intermediates. Tests do not cover physical touch hardware, individual ligand selection, the full range of Mol* representations or all browser engines. Literature retrieval and collections remain outside this slice.
+The anatomy is a 2D illustration. Tissue and islet use separate uncalibrated fields. The beta cell view is a mechanism diagram. Family-level pathway edges omit intermediates. Tests do not cover physical touch hardware, individual ligand selection, the full range of Mol* representations or all browser engines. Literature retrieval and collections remain outside this slice.
 
 ## Next milestone
 
-Complete Milestone 2 with an independently reviewed human tissue series, matched specimen metadata, and physical phone testing. Follow with more granular pathway evidence, molecular selection tests and a hosted preview. Assess usability before adding AI.
+Prioritize Milestone 3 pathway specificity, tissue-dependent mechanisms and links to individual protein records. Continue scientific and physical-device review.

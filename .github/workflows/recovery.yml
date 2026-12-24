@@ -1,0 +1,44 @@
+name: Cloud recovery archive
+on:
+  push:
+    paths: ['.github/workflows/recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Assemble source and full Git history
+        run: |
+          mkdir -p recovery/source
+          git archive HEAD | tar -x -C recovery/source
+          git bundle create recovery/bioverse.bundle --all
+          git bundle verify recovery/bioverse.bundle
+          git clone -q recovery/bioverse.bundle restored
+          test "$(git -C restored rev-parse HEAD)" = "$GITHUB_SHA"
+          curl -fsSL --retry 3 https://bioverse-inky.vercel.app/assets/human-islet.jpg -o recovery/source/public/assets/human-islet.jpg
+          echo 'c884d920493b4fffb58361717d1fd85fb3913b34d7f950429147877c9c7e8d51  recovery/source/public/assets/human-islet.jpg' | sha256sum --check
+          git rev-parse HEAD > recovery/REVISION
+          cd recovery
+          find source bioverse.bundle REVISION -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BioVerse-Milestone-2
+          path: recovery/
+          include-hidden-files: true
+          retention-days: 30
+      - name: Exercise public Vercel production from Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install chromium --only-shell
+          ATLAS_URL=https://bioverse-inky.vercel.app/ npx playwright test tests/journey.spec.ts --workers=1 --reporter=list
