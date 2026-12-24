@@ -37,7 +37,8 @@ for(const width of [1440,390]){
       if(name==="Insulin") await expect(page.locator(".mature code")).toHaveCount(2);
     }
     const viewer=page.frameLocator("iframe");
-    await expect(viewer.locator('body[data-ready="true"]')).toBeAttached({timeout:45000});
+    await expect(viewer.locator("body[data-ready]")).toBeAttached({timeout:45000});
+    expect(await viewer.locator("body").getAttribute("data-ready")).toBe("true");
     const canvas=viewer.locator("canvas").first();
     await expect(canvas).toBeVisible();
     await canvas.scrollIntoViewIfNeeded();
@@ -126,7 +127,8 @@ for(const width of [1440,390]){
       await page.locator(".molecule .structures a[href='#"+code+"']").click();
       const frame=page.frameLocator('iframe[title*="'+code.toUpperCase()+'"]');
       const body=frame.locator("body");
-      await expect(body).toHaveAttribute("data-ready","true",{timeout:30000});
+      await expect(frame.locator("body[data-ready]")).toBeAttached({timeout:30000});
+      expect(await body.getAttribute("data-ready")).toBe("true");
       const chain=frame.locator("#chain");
       const selected=()=>body.evaluate(()=> (window as any).plugin.managers.structure.selection.stats.elementCount);
       await expect(chain.locator("option")).toHaveCount(count+1);

@@ -43,7 +43,7 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install chromium --only-shell
           for attempt in {1..30}; do
-            if curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx '4'; then break; fi
+            if curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx '4b'; then break; fi
             sleep 5
           done
           ATLAS_URL=https://bioverse-inky.vercel.app/ npx playwright test --config playwright.config.ts --workers=1 --reporter=list

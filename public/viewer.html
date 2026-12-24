@@ -90,7 +90,7 @@ async function render(){
   const model=await builders.createModel(trajectory);
   const root=await builders.createStructure(model,{name:"model",params:{}});
   const structure=root.obj.data;
-  const polymer=await builders.tryCreateComponentFromStatic(root,"polymer");
+  const polymer=await builders.tryCreateComponentStatic(root,"polymer");
   let representation;
   async function display(type){
     const next=await builders.representation.addRepresentation(polymer,{type,color:"chain-id"});
@@ -101,7 +101,7 @@ async function render(){
   }
   await display("cartoon");
   for(const type of ["ligand","ion"]){
-    const component=await builders.tryCreateComponentFromStatic(root,type);
+    const component=await builders.tryCreateComponentStatic(root,type);
     if(component)await builders.representation.addRepresentation(component,{type:"ball-and-stick",color:"element-symbol"});
   }
   const {chains,ligands}=indexStructure(structure);
@@ -178,6 +178,7 @@ async function render(){
 }
 render().catch(error=>{
   console.error(error);
+  document.body.dataset.ready="error";
   select("status").innerHTML='3D unavailable. <a target="_blank" rel="noreferrer" href="https://www.rcsb.org/3d-view/'+id.toUpperCase()+'">Explore '+id.toUpperCase()+' at RCSB ↗</a>';
 });
 </script></body></html>
