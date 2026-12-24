@@ -53,6 +53,11 @@ for(const width of [390,1440]){
     const {readFile}=await import("node:fs/promises");
     await dialog.locator('input[type="file"]').setInputFiles({name:"research.json",mimeType:"application/json",buffer:await readFile(await file.path())});
     await expect(dialog.locator(".paper")).toHaveCount(2);
+    await expect(note).toHaveValue("Check mature chains");
+    await expect(dialog.locator('.paper a[href*="12595704"]')).toHaveCount(1);
+    const csv=page.waitForEvent("download");
+    await dialog.getByText("Export CSV").click();
+    expect(await readFile(await (await csv).path(),"utf8")).toContain("Check mature chains");
     await dialog.getByLabel("Active collection").selectOption("0");
     await expect(dialog.locator(".paper")).toHaveCount(0);
     await page.keyboard.press("Escape");
@@ -87,4 +92,35 @@ test("production account UI handles stale edits without losing the library",asyn
   await page.getByText("Save Pancreas").click();
   await expect(page.getByText(/Another tab saved first/)).toBeVisible();
   await expect(page.locator(".research .paper")).toHaveCount(0);
+});
+
+test("cloud storage lifecycle using isolated API fixtures",async({page})=>{
+  test.skip(!process.env.ATLAS_URL,"Account controls use production configuration");
+  let row: {revision:number;collections:unknown[]}|undefined;
+  await page.route("https://*.supabase.co/**",route=>{
+    const req=route.request();
+    if(req.url().includes("/auth/"))return route.fulfill({json:{access_token:"test-session"}});
+    if(req.method()==="GET")return route.fulfill({json:row?[row]:[]});
+    if(req.method()==="PATCH")expect(req.url()).toContain("revision=eq."+row?.revision);
+    row=req.postDataJSON();
+    return route.fulfill({json:[row]});
+  });
+  await page.goto(base);
+  await page.locator("header").getByText("Collections").click();
+  const signIn=async()=>{
+    const toggle=page.getByText("Sign in or create an account");
+    if(!await page.getByLabel("Email",{exact:true}).isVisible())await toggle.click();
+    await page.getByLabel("Email",{exact:true}).fill("reader@example.invalid");
+    await page.getByLabel("Password",{exact:true}).fill("test-fixture");
+    await page.getByRole("button",{name:"Sign in",exact:true}).click();
+    await expect(page.getByText("Private library loaded.")).toBeVisible();
+  };
+  await signIn();
+  await page.getByText("Save Pancreas").click();
+  await expect(page.getByText("Saved to Reading list")).toBeVisible();
+  await page.getByText("Sign out",{exact:true}).click();
+  await expect(page.locator(".research .paper")).toHaveCount(0);
+  await signIn();
+  await expect(page.locator(".research .paper")).toHaveCount(1);
+  expect(row?.revision).toBe(2);
 });

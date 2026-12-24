@@ -62,7 +62,7 @@ export default function Research({item,view,change,close}:{item:Entity;view:stri
   const current=lists[active];
   const saved=new Set(current.items.map(i=>i.id));
   useEffect(()=>{
-    if(view)dialog.current?.showModal();
+    if(view){dialog.current?.showModal();dialog.current?.scrollTo(0,0)}
     else dialog.current?.close();
     setMessage("");
   },[view]);
@@ -97,7 +97,7 @@ export default function Research({item,view,change,close}:{item:Entity;view:stri
     const result=await readLibrary(user);
     if(result){
       setLists(result.lists);
-      setActive(0);
+      setActive(Math.max(0,result.lists.findIndex(c=>c.items.length>0)));
       setAccount({...user,revision:result.revision});
     }else{
       const revision=await writeLibrary(user,lists);
@@ -184,7 +184,10 @@ export default function Research({item,view,change,close}:{item:Entity;view:stri
             });
             const next=library.parse([...lists,...copies]);
             if(account)setAccount({...account,revision:await writeLibrary(account,next)});
-            setLists(next);setActive(lists.length);setMessage("Collections imported.");
+            const firstPopulated=copies.findIndex(c=>c.items.length>0);
+            setLists(next);
+            setActive(lists.length+Math.max(0,firstPopulated));
+            setMessage("Collections imported.");
           });
         }}/></label>
       </div>
