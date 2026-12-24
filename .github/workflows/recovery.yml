@@ -20,6 +20,7 @@ jobs:
       - name: Assemble source and full Git history
         run: |
           test -s docs/PILOT.md
+          test -s data/journey.json
           test -s docs/PROJECT_STATUS.md
           mkdir -p recovery/source
           git archive HEAD | tar -x -C recovery/source

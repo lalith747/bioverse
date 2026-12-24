@@ -1,5 +1,6 @@
 import {test,expect} from "@playwright/test";
-import stops from "../data/journey.json";
+import {readFileSync} from "node:fs";
+const stops=JSON.parse(readFileSync("data/journey.json","utf8")) as {id:string;caption:string;unit:string}[];
 const base=process.env.ATLAS_URL??"http://127.0.0.1:3000/";
 for(const width of [390,1440]){
   test("Scale ruler and captioned tour "+width,async({page})=>{
