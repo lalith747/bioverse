@@ -1,0 +1,20 @@
+# Scientific model and asset registry
+
+Curated 23 December 2026. The human atlas connects representations across scales. No single specimen spans the journey.
+
+## Data model
+
+[data/atlas.ts](../data/atlas.ts) holds Zod-validated records with stable internal IDs, types, names, aliases, external identifiers, species, summaries and source keys. Each directed edge has typed endpoints, a controlled relation, context and a reference. The source registry assigns evidence class and URL. Record descriptions are educational summaries. Read the edge direction in the manifest even when navigating in reverse.
+
+The endocrine hierarchy follows the [Human Protein Atlas](https://v23.proteinatlas.org/humanproteome/tissue/pancreas). The secretion diagram follows [Rorsman and Ashcroft](https://pubmed.ncbi.nlm.nih.gov/29212789/), a human and mouse review. [NCBI Gene 3630](https://www.ncbi.nlm.nih.gov/gene/3630) and [UniProt P01308](https://www.uniprot.org/uniprotkb/P01308/entry) connect INS to the precursor. Signal peptide 1–24, B chain 25–54, C-peptide 57–87 and A chain 90–110 refer to precursor numbering. The mature chains have their own numbering in the structure.
+
+[Reactome](https://reactome.org/content/detail/R-HSA-74752) and UniProt support receptor signalling. PI3K and AKT represent families. Arrows compress intermediates, particularly between PI3K and AKT and between AKT and surface GLUT4. GLUT4 trafficking applies to muscle and adipose tissue. The [NIDDK overview](https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes) provides disease context. Associations imply no individual diagnosis.
+
+## Distributed assets
+
+- Blausen.com staff (2014), Medical gallery of Blausen Medical 2014, WikiJournal of Medicine 1(2), DOI 10.15347/wjm/2014.010. [Plate 0698](https://commons.wikimedia.org/wiki/File:Blausen_0698_PancreasAnatomy.png), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), unchanged. A labelled illustration supports regional orientation while 3D organ geometry awaits anatomical and licensing review.
+- Polarlys, 2006, [Langerhanssche Insel](https://commons.wikimedia.org/wiki/File:Langerhanssche_Insel.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), renamed islet.jpg without pixel changes. Retain attribution and share alike for adaptations. Species and calibration unspecified. Tissue and islet panels use different initial zoom on the same image. H&E alone cannot assign hormone identity.
+- Paoli and Carrer, [Figure 1](https://doi.org/10.3390/cancers12092606), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), unchanged reference schematic. Excluded from the microscopy view.
+- UniProt Consortium, [P01308 FASTA](https://rest.uniprot.org/uniprotkb/P01308.fasta), CC BY 4.0. Original sequence exposed as a download with annotated ranges in the viewer.
+- wwPDB [1MSO](https://doi.org/10.2210/pdb1MSO/pdb), PDB archive CC0. Unmodified mmCIF. [Primary report](https://doi.org/10.1107/S0907444902023685), X-ray diffraction, 1.00 Å. The deposited unit includes two A/B pairs and zinc. It omits the precursor extensions. No receptor-bound state is implied.
+- Mol* 4.18.0 browser JS and CSS from jsDelivr, [MIT license](../public/molstar-LICENSE.txt). Loaded only on opening the structure. Other databases are linked for reference. Review provider terms again before bulk import or commercial release.
