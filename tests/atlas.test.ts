@@ -13,7 +13,7 @@ test("unique records and evidence-backed links",()=>{
 });
 
 test("accessions and synonyms resolve to the correct records",()=>{
-  for(const [term,id] of [["P01308","insulin"],["3630","ins"],["1MSO","1mso"],["SLC2A4","glut4"],["beta cell","beta"]]){
+  for(const [term,id] of [["INSR","insr"],["INS","ins"],["Tyr1189","1irk"],["P01308","insulin"],["3630","ins"],["1MSO","1mso"],["SLC2A4","glut4"],["beta cell","beta"]]){
     assert.equal(search(term)[0].id,id);
   }
   assert.deepEqual(search("no-such-record"),[]);

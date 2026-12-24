@@ -45,17 +45,17 @@ function record(id:string,name:string,type:Entity["type"],summary:string,detail:
 export const records = [
   record("pancreas","Pancreas","Organ","A gland behind the stomach that helps digest food and regulate blood glucose.","The head sits in the curve of the duodenum. The body extends toward the spleen and tapers into the tail. A branching duct collects digestive secretions.",["atlas","anatomy"]),
   record("tissue","Pancreatic tissue","Tissue","Clusters of enzyme-producing acinar cells surround scattered endocrine islets.","Acinar cells release digestive enzymes into ducts. Islet cells release hormones into the blood. Look for the paler cluster among the darker acini.",["atlas","histology"],["exocrine","acini","endocrine"]),
-  record("islet","Islet of Langerhans","Anatomical structure","An endocrine cluster within pancreatic tissue coordinates signals that regulate blood glucose.","Beta cells secrete insulin, alpha cells secrete glucagon and delta cells secrete somatostatin. H&E staining alone cannot reliably identify each hormone-producing cell type.",["atlas","stain"],["pancreatic islets"]),
+  record("islet","Islet of Langerhans","Anatomical structure","An endocrine cluster within pancreatic tissue coordinates signals that regulate blood glucose.","Beta cells secrete insulin, alpha cells secrete glucagon and delta cells secrete somatostatin. The human islet image uses blue for insulin and red for glucagon. H&E staining alone cannot reliably identify each hormone-producing cell type.",["atlas","stain","histology"],["pancreatic islets"]),
   record("beta","Pancreatic β cell","Cell type","A glucose-sensitive endocrine cell that stores insulin in secretory granules.","Glucose metabolism raises the ATP-to-ADP ratio. ATP-sensitive potassium channels close, depolarizing the membrane. Voltage-gated calcium channels open and calcium entry triggers granule fusion.",["review","insulin","stain"],["beta cell","secretion","KATP"]),
   record("ins","INS","Gene","The human insulin gene encodes preproinsulin, the precursor of insulin.","Beta cells translate INS messenger RNA into a 110-residue precursor. Removing its signal peptide produces proinsulin. Further processing releases C-peptide and mature insulin.",["gene","processing","insulin"],["insulin gene"],["3630"]),
   record("insulin","Insulin","Protein","A peptide hormone released by beta cells that activates the insulin receptor.","Mature insulin consists of a 21-residue A chain and a 30-residue B chain linked by disulfide bonds. The precursor also contains a signal peptide and a connecting segment.",["insulin","processing","pdb"],["preproinsulin","INS"],["P01308"]),
-  record("1irk","INSR kinase · 1IRK","Molecular structure","Autoinhibited human insulin receptor kinase domain, captured by X-ray diffraction at 2.10 Å.","Chain A covers the intracellular kinase domain only. Tyr1162 occupies the active site. RCSB reports no mutations. EMC is an ethyl mercury ion in the crystal.",["irk","inactive","P06213"],["INSR","Tyr1162","EMC","autoinhibited"],["1IRK","7997262"]),
-  record("1ir3","INSR kinase · 1IR3","Molecular structure","Phosphorylated human receptor kinase domain with a substrate peptide and ATP analogue, resolved at 1.90 Å.","Chain A is an engineered kinase domain with five mutations reported by RCSB. Chain B is a substrate peptide. PTR denotes phosphotyrosine. The crystal includes ANP and magnesium. The extracellular receptor is absent.",["ir3","active","P06213"],["INSR","PTR","ANP","phosphorylated","ATP analogue"],["1IR3","9312016"]),
+  record("1irk","INSR kinase · 1IRK","Molecular structure","Autoinhibited human insulin receptor kinase domain, captured by X-ray diffraction at 2.10 Å.","Chain A covers the intracellular kinase domain only. Author Tyr1162 (UniProt P06213 Tyr1189) occupies the active site. RCSB reports no mutations. EMC is an ethyl mercury ion in the crystal.",["irk","inactive","P06213"],["INSR","Tyr1162","Tyr1189","EMC","autoinhibited"],["1IRK","7997262"]),
+  record("1ir3","INSR kinase · 1IR3","Molecular structure","Phosphorylated human receptor kinase domain with a substrate peptide and ATP analogue, resolved at 1.90 Å.","Chain A is an engineered kinase domain with five mutations reported by RCSB. Chain B is a substrate peptide. PTR denotes phosphotyrosine. Chain A PTR1162 corresponds to UniProt P06213 Tyr1189. The crystal includes ANP and magnesium. The extracellular receptor is absent.",["ir3","active","P06213"],["INSR","PTR","PTR1162","Tyr1189","ANP","phosphorylated","ATP analogue"],["1IR3","9312016"]),
   record("1mso","Human insulin · 1MSO","Molecular structure","Experimental T₆ human insulin crystal structure determined by X-ray diffraction at 1.00 Å.","The asymmetric unit contains two mature insulin molecules (A/B and C/D) and zinc ions. The signal peptide and C-peptide are absent. Crystal packing differs from the circulating state.",["pdb","paper"],["zinc","T6"],["1MSO","12595704"]),
   record("signal","Insulin signalling","Pathway","Insulin binding starts a signalling cascade in target cells.","In skeletal muscle and adipose tissue this branch promotes GLUT4 delivery to the cell surface. In liver, insulin regulates glucose production and storage through other mechanisms.",["insulin","receptor","lipid","traffic","tissues"],["signaling","muscle","adipose"],["R-HSA-74752"]),
   ...proteins.flatMap(p=>[
     record(p.id,p.label,"Protein",p.name,p.detail,[p.accession,p.gene],[p.symbol,p.name,...(p.id==="tbc1d4"?["AS160"]:[])],[p.accession]),
-    record("gene-"+p.id,p.symbol,"Gene","Human protein-coding gene for "+p.name+".",p.detail,[p.gene,p.accession],[p.name],[p.gene])
+    record("gene-"+p.id,p.symbol,"Gene","Human protein-coding gene for "+p.name+".","Encoded protein function: "+p.detail,[p.gene,p.accession],[p.name],[p.gene])
   ]),
   record("pi3k","PI3K","Protein complex","Class IA phosphoinositide 3-kinase.","The example here pairs the regulatory p85α and catalytic p110α subunits. Other pairings exist.",["P27986","P42336","lipid"],["phosphoinositide 3-kinase"]),
   record("pip3","PIP₃","Compound","Phosphatidylinositol 3,4,5-trisphosphate.","This short-lived lipid helps recruit AKT and PDK1 to the inner face of the plasma membrane.",["lipid"],["PIP3","phosphatidylinositol trisphosphate"]),
@@ -73,7 +73,7 @@ export const pathway = [
   link("insulin","insr","ACTIVATES","Insulin binds the extracellular domain. The receptor phosphorylates its own intracellular kinase domains.","insulin"),
   ...["irs1","irs2"].map(id=>link("insr",id,"PHOSPHORYLATES","The activated receptor phosphorylates "+id.toUpperCase()+" on tyrosines, creating docking sites.","irs")),
   ...["irs1","irs2"].map(id=>link(id,"pi3k","RECRUITS",id.toUpperCase()+" recruits class IA PI3K through its regulatory subunit at the membrane.","P27986")),
-  link("pi3k","pip3","PRODUCES","The catalytic subunit adds a phosphate to PIP₂, generating the membrane lipid PIP₃.","P42336"),
+  link("pi3k","pip3","PRODUCES","The catalytic subunit adds a phosphate to PI(4,5)P₂, generating the membrane lipid PIP₃.","P42336"),
   link("pip3","pdpk1","RECRUITS","PIP₃ helps concentrate PDK1 and AKT at the membrane so that phosphorylation can occur.","lipid"),
   ...["akt1","akt"].map(id=>link("pdpk1",id,"PHOSPHORYLATES","PDK1 phosphorylates the AKT activation loop. Full activation also requires other inputs including mTORC2.","lipid")),
   ...["akt1","akt"].map(id=>link(id,"tbc1d4","PHOSPHORYLATES","AKT phosphorylation of TBC1D4 helps release a brake on Rab-dependent GLUT4 vesicle traffic.","rab")),
@@ -98,7 +98,7 @@ export const edges = [
 ];
 function normalize(value:string){
   return value.toLowerCase().replaceAll("β","beta").replaceAll("α","alpha")
-    .replaceAll("₃","3").replaceAll("signaling","signalling").replace(/[^a-z0-9]+/g," ").trim();
+    .replaceAll("₂","2").replaceAll("₃","3").replaceAll("signaling","signalling").replace(/[^a-z0-9]+/g," ").trim();
 }
 const index=records.map(item=>{
   const terms=[item.name,item.id,...item.aliases,...item.external].map(normalize);
@@ -110,7 +110,7 @@ export function search(query:string){
   const tokens=key.split(" ");
   return index.flatMap(({item,terms,description})=>{
     if(!tokens.every(word=>description.includes(word)))return [];
-    const rank=terms.includes(key)?0:terms.some(t=>t.startsWith(key))?1:terms.some(t=>t.includes(key))?2:3;
+    const rank=normalize(item.id)===key||item.external.some(code=>normalize(code)===key)?-1:terms.includes(key)?0:terms.some(t=>t.startsWith(key))?1:terms.some(t=>t.includes(key))?2:3;
     return [{item,rank}];
   }).sort((a,b)=>a.rank-b.rank).map(hit=>hit.item);
 }

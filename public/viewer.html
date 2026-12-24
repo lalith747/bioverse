@@ -140,7 +140,8 @@ async function render(){
     const [key,num]=residue.value.split(":");
     const group=chains.get(key).find(r=>r.number===num);
     ligand.value="";
-    focus([group],"Chain "+key+" · "+group.code+" "+num);
+    const canonical=key==="A"&&num==="1162"&&["1irk","1ir3"].includes(id.toLowerCase())?" · P06213 Tyr1189":"";
+    focus([group],"Chain "+key+" · "+group.code+" "+num+canonical);
   }
   chain.onchange=selectChain;
   residue.onchange=selectResidue;

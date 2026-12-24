@@ -83,6 +83,12 @@ for(const width of [1440,390]){
     const lines=decodeURIComponent(fasta!.split(",")[1]).trim().split("\n");
     expect(lines[0]).toContain("P14672");
     expect(lines.slice(1).join("")).toHaveLength(509);
+    await page.locator('.record-links a[href="#signal"]').click();
+    await expect(picker).toHaveValue("11");
+    await page.getByRole("button",{name:"Adipose tissue"}).click();
+    await page.locator(".reaction strong a").last().click();
+    await page.goBack();
+    await expect(page.getByRole("button",{name:"Adipose tissue"})).toHaveAttribute("aria-pressed","true");
     await page.locator(".search").click();
     await page.locator("input").fill("P01308");
     await page.locator(".result").first().click();
@@ -138,6 +144,7 @@ for(const width of [1440,390]){
       if(code==="1mso")await frame.locator("#residue").selectOption(site);
       else await frame.locator("#site").click();
       await expect(frame.locator("output")).toContainText(code==="1mso"?"GLY 1":code==="1irk"?"TYR 1162":"PTR 1162");
+      if(code!=="1mso")await expect(frame.locator("output")).toContainText("P06213 Tyr1189");
       await expect.poll(selected).toBeLessThan(chainAtoms);
       expect(await selected()).toBeGreaterThan(0);
       const option=frame.locator("#ligand option").filter({hasText:ion}).first();

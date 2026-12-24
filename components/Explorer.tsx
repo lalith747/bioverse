@@ -69,8 +69,8 @@ function Plate({id}:{id:PlateId}){
       <button aria-pressed={marker==="alpha"} onClick={()=>setMarker("alpha")}>Red · Glucagon</button>
     </div>}
     <div className="plate-note" aria-live="polite">
-      {marker==="beta"?<>Insulin staining identifies beta cells. They release insulin as glucose rises. <a href="#beta">Explore secretion →</a></>:
-       marker==="alpha"?<>Glucagon staining identifies alpha cells. Glucagon helps raise circulating glucose by acting on the liver. <a href="https://openstax.org/books/anatomy-and-physiology/pages/17-9-the-endocrine-pancreas" target="_blank" rel="noreferrer">OpenStax ↗</a></>:plate.note}
+      {marker==="beta"?<>Blue staining marks insulin in beta cells. They release insulin as glucose rises. <a href="#beta">Explore secretion →</a></>:
+       marker==="alpha"?<>Red staining marks glucagon in alpha cells. Glucagon helps raise circulating glucose by acting on the liver. <a href="https://openstax.org/books/anatomy-and-physiology/pages/17-9-the-endocrine-pancreas" target="_blank" rel="noreferrer">OpenStax ↗</a></>:plate.note}
     </div>
   </figure>
 }
@@ -116,7 +116,7 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
       </div>
     </section>
   }
-  if(id==="signal")return <Pathway/>;
+
   if(id==="ins"||id==="insulin")return <article>
     <div className="record-links"><a href={id==="ins"?"#insulin":"#ins"}>{id==="ins"?"Insulin protein":"INS gene"}</a><a href="#signal">Signalling pathway</a><a href="#1mso">3D · 1MSO</a></div>
     <small>UniProt · P01308</small><h2>From precursor to hormone</h2>
@@ -128,7 +128,7 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
     <p>Green marks the two chains retained in mature insulin.</p><a download href="/assets/insulin.fasta">Download precursor FASTA ↓</a>
   </article>;
   if(id==="diabetes")return <article>
-    <small>Educational schematic</small><h2>When compensation falls short</h2>
+    <small>Educational schematic · One possible course</small><h2>When compensation falls short</h2>
     {["Target tissues respond less to insulin","Beta cells may initially compensate by secreting more insulin","Blood glucose rises if secretion falls short of demand"].map((step,index)=><div key={step}>{index>0&&<div className="arrow">↓</div>}<div className="step">{step}</div></div>)}
   </article>;
   const protein=proteins.find(p=>id===p.id||id==="gene-"+p.id);
@@ -162,6 +162,9 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
   </article>
 }
 export default function Explorer({sequence}:{sequence:string}){
+  const [resolved,setResolved]=useState(false);
+  const [selection,setSelection]=useState(0);
+  const [tissue,setTissue]=useState<"Muscle"|"Adipose">("Muscle");
   const [id,setId]=useState("pancreas");
   const [panel,setPanel]=useState("");
   const [left,setLeft]=useState(true);
@@ -193,7 +196,7 @@ export default function Explorer({sequence}:{sequence:string}){
       if((e.metaKey||e.ctrlKey)&&e.key==="k"&&!document.querySelector("dialog[open]")){e.preventDefault();setPanel("");dialog.current?.showModal()}
       if(e.key==="Escape")setPanel("");
     };
-    update();window.addEventListener("hashchange",update);window.addEventListener("keydown",keyboard);
+    update();setResolved(true);window.addEventListener("hashchange",update);window.addEventListener("keydown",keyboard);
     return ()=>{window.removeEventListener("hashchange",update);window.removeEventListener("keydown",keyboard)};
   },[]);
   useEffect(()=>{
@@ -224,7 +227,7 @@ export default function Explorer({sequence}:{sequence:string}){
   const item=byId.get(id)!;
   const next=stages[stages.indexOf(id)+1];
   const related=edges.filter(e=>e.from===id||e.to===id);
-  const parent=id==="1ir3"||id==="1irk"?"insr":stages.includes(id)?stages[stages.indexOf(id)-1]:"signal";
+  const parent=id==="signal"?"insulin":id==="1ir3"||id==="1irk"?"insr":stages.includes(id)?stages[stages.indexOf(id)-1]:"signal";
   return <div className="shell">
     <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus()}}>Skip to atlas</a>
     <header><button id="show-tree" aria-controls="atlas-tree" aria-expanded={panel==="tree"} className="mobile" onClick={()=>setPanel("tree")} aria-label="Open navigation">☰</button>
@@ -247,7 +250,7 @@ export default function Explorer({sequence}:{sequence:string}){
       </nav>
       <main key={id} id="content" tabIndex={-1}>
         <div className="title"><small>{item.type}　/　<i>{item.organism}</i></small><h1 tabIndex={-1}>{item.name}</h1></div>
-        <Visual item={item} sequence={sequence}/>
+        {resolved&&(id==="signal"?<Pathway {...{selection,setSelection,tissue,setTissue}}/>:<Visual item={item} sequence={sequence}/>)}
         <footer><button id="show-context" aria-controls="atlas-context" aria-expanded={panel==="context"} className="mobile" onClick={()=>setPanel("context")}>Evidence & details</button>
           <a className="next" href={"#"+(stages.includes(id)?next||"pancreas":"signal")}>{stages.includes(id)?next?label(next):"Pancreas":"Insulin signalling"}　→</a>
         </footer>

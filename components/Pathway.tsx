@@ -12,12 +12,13 @@ const tissues={
   Adipose:"In fat cells, insulin mobilizes stored GLUT4 vesicles. Rab10 participates in their delivery to the cell surface."
 };
 const name=(id:string)=>byId.get(id)!.name;
-export default function Pathway(){
+export default function Pathway({selection,setSelection,tissue,setTissue}:{
+  selection:number; setSelection:(index:number)=>void;
+  tissue:keyof typeof tissues; setTissue:(name:keyof typeof tissues)=>void
+}){
   const container=useRef<HTMLDivElement>(null);
   const [graph,setGraph]=useState<Core>();
-  const [selection,setSelection]=useState(0);
   const [error,setError]=useState(false);
-  const [tissue,setTissue]=useState<keyof typeof tissues>("Muscle");
   useEffect(()=>{
     let disposed=false;
     let cleanup=()=>{};
@@ -60,8 +61,8 @@ export default function Pathway(){
       {(["Muscle","Adipose"] as const).map(key=><button key={key} aria-pressed={key===tissue} onClick={()=>setTissue(key)}>{key==="Muscle"?"Skeletal muscle":"Adipose tissue"}</button>)}
     </div>
     <p>{tissues[tissue]} <a href={sources.tissues[1]} target="_blank" rel="noreferrer">Review ↗</a></p>
-    {error?<p>Graph unavailable. Use the relationship list below.</p>:<div ref={container} className="graph" aria-label="Insulin pathway. Choose a node to open its record or inspect a reaction below."/>}
-    <small>Arrows show signal direction · Dashed lines show recruitment · Red marks the selected step</small>
+    {error?<p>Graph unavailable. Use the relationship list below.</p>:<div ref={container} className="graph" role="group" aria-label="Insulin pathway. Choose a node to open its record or inspect a reaction below."/>}
+    <small>Arrows show signal direction · Dashed lines show recruitment · IRS and AKT branches can operate in parallel</small>
     <div className="inspect">
       <button aria-label="Previous reaction" disabled={!selection} onClick={()=>setSelection(selection-1)}>←</button>
       <select aria-label="Inspect relationship" value={selection} onChange={e=>setSelection(Number(e.target.value))}>

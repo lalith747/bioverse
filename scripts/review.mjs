@@ -9,6 +9,7 @@ async function audit(page,name){
     return report.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].target]);
   });
   console.log("ACCESS",name,JSON.stringify(findings));
+  assert.deepEqual(findings,[],name);
 }
 for(const width of [390,1440]){
   for(let run=0;run<3;run++){
@@ -51,6 +52,7 @@ for(const width of [390,1440]){
     await audit(page,width+"-"+id);
   }
   console.log("UNRELATED_PLATE",width,loaded.length);
+  assert.equal(loaded.length,0);
   await page.close();
 }
 await browser.close();
