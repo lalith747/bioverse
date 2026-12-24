@@ -8,6 +8,8 @@ for(const p of proteins){
 }
 export const sources: Record<string,readonly [string,string,string]> = {
   ...references,
+  granules:["Insulin granule dynamics · PMID 12879249","https://pubmed.ncbi.nlm.nih.gov/12879249/","Review · insulin secretion"],
+  identity:["Pancreatic beta cell identity in humans","https://pmc.ncbi.nlm.nih.gov/articles/PMC5440564/","Review · human beta cells"],
   irs:["Reactome · IRS activation","https://reactome.org/content/detail/R-HSA-74713","R-HSA-74713 · Human pathway"],
   lipid:["Reactome · PIP₃ activates AKT","https://reactome.org/content/detail/R-HSA-1257604","R-HSA-1257604 · Human pathway"],
   rab:["Reactome · AKT phosphorylates TBC1D4","https://reactome.org/content/detail/R-HSA-1445144","R-HSA-1445144 · Curated event"],
@@ -34,7 +36,7 @@ type Source = keyof typeof sources;
 const citation = z.custom<Source>(value => typeof value === "string" && Object.hasOwn(sources,value));
 const entity = z.object({
   id:z.string().min(1), name:z.string().min(1),
-  type:z.enum(["Organ","Tissue","Anatomical structure","Cell type","Gene","Protein","Protein complex","Pathway","Molecular structure","Disease","Compound","Publication"]),
+  type:z.enum(["Body","Organelle","Organ","Tissue","Anatomical structure","Cell type","Gene","Protein","Protein complex","Pathway","Molecular structure","Disease","Compound","Publication"]),
   summary:z.string().min(1), detail:z.string().min(1), refs:z.array(citation).nonempty(),
   aliases:z.string().array(), external:z.string().array(), organism:z.literal("Homo sapiens")
 });
@@ -43,10 +45,12 @@ function record(id:string,name:string,type:Entity["type"],summary:string,detail:
   return entity.parse({id,name,type,summary,detail,refs,aliases,external,organism:"Homo sapiens"});
 }
 export const records = [
+  record("body","Human body","Body","The pancreas lies in the upper abdomen, behind the stomach.","Follow the highlighted gland to its endocrine tissue. The figure shows approximate position only.",["atlas","anatomy"],["torso"]),
+  record("granule","Insulin granule","Organelle","A membrane-bound compartment stores insulin inside a beta cell.","Granules are roughly 300 nm across. When calcium rises, granules can fuse with the cell membrane and release insulin. The next stop traces the protein back to its gene in the nucleus.",["granules","review"],["secretory vesicle","organelle"]),
   record("pancreas","Pancreas","Organ","A gland behind the stomach that helps digest food and regulate blood glucose.","The head sits in the curve of the duodenum. The body extends toward the spleen and tapers into the tail. A branching duct collects digestive secretions.",["atlas","anatomy"]),
   record("tissue","Pancreatic tissue","Tissue","Clusters of enzyme-producing acinar cells surround scattered endocrine islets.","Acinar cells release digestive enzymes into ducts. Islet cells release hormones into the blood. Look for the paler cluster among the darker acini.",["atlas","histology"],["exocrine","acini","endocrine"]),
   record("islet","Islet of Langerhans","Anatomical structure","An endocrine cluster within pancreatic tissue coordinates signals that regulate blood glucose.","Beta cells secrete insulin, alpha cells secrete glucagon and delta cells secrete somatostatin. The human islet image uses blue for insulin and red for glucagon. H&E staining alone cannot reliably identify each hormone-producing cell type.",["atlas","stain","histology"],["pancreatic islets"]),
-  record("beta","Pancreatic β cell","Cell type","A glucose-sensitive endocrine cell that stores insulin in secretory granules.","Glucose metabolism raises the ATP-to-ADP ratio. ATP-sensitive potassium channels close, depolarizing the membrane. Voltage-gated calcium channels open and calcium entry triggers granule fusion.",["review","insulin","stain"],["beta cell","secretion","KATP"]),
+  record("beta","Pancreatic β cell","Cell type","A glucose-sensitive endocrine cell that stores insulin in secretory granules.","Glucose metabolism raises the ATP-to-ADP ratio. ATP-sensitive potassium channels close, depolarizing the membrane. Voltage-gated calcium channels open and calcium entry triggers granule fusion.",["review","insulin","stain","identity"],["beta cell","secretion","KATP"]),
   record("ins","INS","Gene","The human insulin gene encodes preproinsulin, the precursor of insulin.","Beta cells translate INS messenger RNA into a 110-residue precursor. Removing its signal peptide produces proinsulin. Further processing releases C-peptide and mature insulin.",["gene","processing","insulin"],["insulin gene"],["3630"]),
   record("insulin","Insulin","Protein","A peptide hormone released by beta cells that activates the insulin receptor.","Mature insulin consists of a 21-residue A chain and a 30-residue B chain linked by disulfide bonds. The precursor also contains a signal peptide and a connecting segment.",["insulin","processing","pdb"],["preproinsulin","INS"],["P01308"]),
   record("1irk","INSR kinase · 1IRK","Molecular structure","Autoinhibited human insulin receptor kinase domain, captured by X-ray diffraction at 2.10 Å.","Chain A covers the intracellular kinase domain only. Author Tyr1162 (UniProt P06213 Tyr1189) occupies the active site. RCSB reports no mutations. EMC is an ethyl mercury ion in the crystal.",["irk","inactive","P06213"],["INSR","Tyr1162","Tyr1189","EMC","autoinhibited"],["1IRK","7997262"]),
@@ -80,6 +84,9 @@ export const pathway = [
   link("tbc1d4","glut4","REGULATES","Phosphorylation of TBC1D4 favours GLUT4 trafficking through Rab proteins. Vesicle fusion increases surface glucose transporters.","traffic")
 ];
 export const edges = [
+  link("pancreas","body","PART_OF","The pancreas is an abdominal organ.","anatomy"),
+  link("granule","beta","PART_OF","Beta cells store insulin in secretory granules.","granules"),
+  link("granule","insulin","ASSOCIATED_WITH","Insulin is packaged into secretory granules.","granules"),
   ...proteins.map(p=>link("gene-"+p.id,p.id,"ENCODES",p.symbol+" encodes "+p.name+".",p.accession)),
   link("pik3r1","pi3k","PART_OF","Regulatory subunit in the example complex.","P27986"),
   link("pik3ca","pi3k","PART_OF","Catalytic subunit in the example complex.","P42336"),

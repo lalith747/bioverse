@@ -1,0 +1,86 @@
+[
+  {
+    "id": "body",
+    "level": "Body",
+    "title": "Body",
+    "unit": "m",
+    "caption": "Locate the pancreas in the upper abdomen."
+  },
+  {
+    "id": "pancreas",
+    "level": "Organ",
+    "title": "Pancreas",
+    "unit": "mm",
+    "caption": "Follow the gland from its head to its narrow tail."
+  },
+  {
+    "id": "tissue",
+    "level": "Tissue",
+    "title": "Tissue",
+    "unit": "mm",
+    "caption": "Look for lighter endocrine tissue among the surrounding acini."
+  },
+  {
+    "id": "islet",
+    "level": "Tissue",
+    "title": "Islet",
+    "unit": "µm",
+    "caption": "Blue marks insulin. Red marks glucagon in this separate human specimen."
+  },
+  {
+    "id": "beta",
+    "level": "Cell",
+    "title": "Beta cell",
+    "unit": "µm",
+    "caption": "A beta cell senses glucose. Calcium entry triggers insulin release."
+  },
+  {
+    "id": "granule",
+    "level": "Organelle",
+    "title": "Granule",
+    "unit": "nm",
+    "caption": "A granule stores insulin. Now trace its origin back to DNA in the nucleus."
+  },
+  {
+    "id": "ins",
+    "level": "Gene",
+    "title": "INS",
+    "unit": "nm",
+    "caption": "INS encodes preproinsulin. This sequence is its translated product."
+  },
+  {
+    "id": "insulin",
+    "level": "Protein",
+    "title": "Insulin",
+    "unit": "nm",
+    "caption": "Processing leaves the A and B chains linked by disulfide bonds."
+  },
+  {
+    "id": "1mso",
+    "level": "Atoms",
+    "title": "1MSO",
+    "unit": "Å",
+    "caption": "Inspect mature insulin in a crystal. Next, switch to its receptor in a target cell."
+  },
+  {
+    "id": "insr",
+    "level": "Protein",
+    "title": "INSR",
+    "unit": "nm",
+    "caption": "Insulin binds outside the cell. The receptor kinase sits inside."
+  },
+  {
+    "id": "1irk",
+    "level": "Atoms",
+    "title": "1IRK",
+    "unit": "Å",
+    "caption": "In the isolated kinase, Tyr1162 occupies the active site."
+  },
+  {
+    "id": "1ir3",
+    "level": "Atoms",
+    "title": "1IR3",
+    "unit": "Å",
+    "caption": "The phosphorylated kinase has an open activation loop. This engineered structure includes a substrate peptide."
+  }
+]

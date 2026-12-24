@@ -2,13 +2,14 @@
 import {useEffect,useRef,useState} from "react";
 import {byId,edges,records,search,sources,type Entity} from "../data/atlas";
 import {proteins} from "../data/proteins";
+import {Journey,Trail,Diagram} from "./Journey";
 import dynamic from "next/dynamic";
 import {getImageProps} from "next/image";
 const Pathway=dynamic(()=>import("./Pathway"),{loading:()=> <p role="status">Loading pathway…</p>});
 const Research=dynamic(()=>import("./Research"),{ssr:false,loading:()=> <p role="status">Opening workspace…</p>});
 
 const groups=[
-  ["Anatomy & cells","pancreas","tissue","islet","beta"],
+  ["Anatomy & cells","body","pancreas","tissue","islet","beta","granule"],
   ["Gene & protein","ins","insulin"],
   ["Molecular workbench","1mso","1irk","1ir3"],
   ["Mechanisms","signal","diabetes"],
@@ -94,6 +95,7 @@ function Secretion(){
 }
 function Visual({item,sequence}:{item:Entity,sequence:string}){
   const {id}=item;
+  if(id==="body"||id==="granule")return <Diagram body={id==="body"}/>;
   if(id==="beta")return <Secretion/>;
   if(id==="pancreas"||id==="tissue"||id==="islet")return <Plate id={id}/>;
   if(item.type==="Molecular structure"){
@@ -240,7 +242,7 @@ export default function Explorer({sequence}:{sequence:string}){
     <div className="crumb" role="navigation" aria-label="Atlas history">
       <button className="desktop" aria-expanded={left} aria-label="Toggle navigation" onClick={()=>setLeft(!left)}>◧</button>
       <button aria-label="Back" onClick={()=>history.back()}>←</button><button aria-label="Forward" onClick={()=>history.forward()}>→</button>
-      <a href="#pancreas">Atlas</a>{parent&&<><span> / </span><a href={"#"+parent}>{label(parent)}</a></>}<span> / </span><strong>{label(id)}</strong>
+      <Trail id={id} parent={parent}/>
       <button className="desktop ml-auto" aria-expanded={right} aria-label="Toggle context" onClick={()=>setRight(!right)}>◨</button>
     </div>
     <div className="workspace">
@@ -250,13 +252,15 @@ export default function Explorer({sequence}:{sequence:string}){
         {groups.map(([group,...ids])=><section key={group}><h3>{group}</h3>{ids.map(key=>
           <a key={key} aria-current={id===key?"page":undefined} onClick={()=>setPanel("")} href={"#"+key}>{label(key)}</a>)}</section>)}
       </nav>
+      <Journey id={id} blocked={Boolean(panel||research)}>
       <main key={id} id="content" tabIndex={-1}>
+        {id==="pancreas"&&<a className="start-body" href="#body">From body to atoms <span>Start exploring →</span></a>}
         <div className="title"><small>{item.type}　/　<i>{item.organism}</i></small><h1 tabIndex={-1}>{item.name}</h1></div>
         {resolved&&(id==="signal"?<Pathway {...{selection,setSelection,tissue,setTissue}}/>:<Visual item={item} sequence={sequence}/>)}
         <footer><button id="show-context" aria-controls="atlas-context" aria-expanded={panel==="context"} className="mobile" onClick={()=>setPanel("context")}>Evidence & details</button>
-          <a className="next" href={"#"+(stages.includes(id)?next||"pancreas":"signal")}>{stages.includes(id)?next?label(next):"Pancreas":"Insulin signalling"}　→</a>
+          <a className="next" href={"#"+(id==="body"?"pancreas":id==="granule"?"ins":stages.includes(id)?next||"pancreas":"signal")}>{id==="body"?"Pancreas":id==="granule"?"INS gene":stages.includes(id)?next?label(next):"Pancreas":"Insulin signalling"}　→</a>
         </footer>
-      </main>
+      </main></Journey>
       <aside id="atlas-context" aria-label="Evidence and details" key={"context"+id} className={(right?"":"collapsed ")+(panel==="context"?"open":"")}>
         <button className="mobile close" onClick={()=>setPanel("")}>Close ×</button>
         <h3>Overview</h3><h2>{item.name}</h2><p>{item.summary}</p><p>{item.detail}</p>
