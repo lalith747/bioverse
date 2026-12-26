@@ -122,6 +122,30 @@ function SpatialView({id}:{id:string}){
     </>}</small>
   </section>
 }
+function Prediction({accession}:{accession:string}){
+  const [show,setShow]=useState(false);
+  return <div className="prediction">
+    <button aria-expanded={show} onClick={()=>setShow(!show)}>{show?"Close":"Explore"} AlphaFold prediction · {accession}</button>
+    {show&&<>
+      <p>Predicted single chain · {accession==="P01308"?"Full precursor, including the signal peptide and C-peptide. ":""}Local confidence does not establish domain orientation or an active state.</p>
+      <iframe title={"Predicted "+accession} src={"/viewer.html?af="+accession}/>
+      <small><a href={"https://alphafold.ebi.ac.uk/entry/"+accession} target="_blank" rel="noreferrer">AlphaFold DB v6 ↗</a> · Google DeepMind &amp; EMBL-EBI · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+    </>}
+  </div>
+}
+
+function Workbench({id,code}:{id:string,code:string}){
+  const [compare,setCompare]=useState(false);
+  return <>
+    <div className="bench-tabs">
+      <button aria-pressed={!compare} onClick={()=>setCompare(false)}>{code} · Atomic view</button>
+      <button aria-pressed={compare} onClick={()=>setCompare(true)}>Compare 1IRK ↔ 1IR3</button>
+    </div>
+    {compare?<iframe title="Receptor comparison" src="/compare.html"/>:
+    <iframe title={"Interactive "+code+" structure"} src={id==="1mso"?"/viewer.html":"/viewer.html?id="+id}/>}
+  </>
+}
+
 function Visual({item,sequence}:{item:Entity,sequence:string}){
   const {id}=item;
   if(id==="body")return <Plate id="body"/>;
@@ -139,7 +163,7 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
         <span>X-ray · {insulin?"1.00 Å · Mature insulin":id==="1irk"?"2.10 Å · Kinase domain":"1.90 Å · Kinase domain · 5 mutations"}</span>
         <a href={insulin?"#insulin":"#insr"}>{insulin?"Insulin":"INSR"} protein →</a>
       </div>
-      <iframe title={"Interactive "+code+" structure"} src={insulin?"/viewer.html":"/viewer.html?id="+id}/>
+      <Workbench key={id} id={id} code={code}/>
       <small>Drag to rotate · Scroll or pinch to zoom · Shift-drag to pan</small>
       <div className="structure-meta">
         <a href={"https://www.rcsb.org/structure/"+code} target="_blank" rel="noreferrer">RCSB PDB ↗</a>
@@ -151,6 +175,7 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
 
   if(id==="ins"||id==="insulin")return <article>
     <div className="record-links"><a href={id==="ins"?"#insulin":"#ins"}>{id==="ins"?"Insulin protein":"INS gene"}</a><a href="#signal">Signalling pathway</a><a href="#1mso">3D · 1MSO</a></div>
+    {id==="insulin"&&<Prediction accession="P01308"/>}
     <small>UniProt · P01308</small><h2>From precursor to hormone</h2>
     <p>Human preproinsulin · 110 amino acids</p>
     {[[0,24,"Signal peptide"],[24,54,"B chain"],[54,56,"Cleavage site"],[56,87,"C-peptide"],[87,89,"Cleavage site"],[89,110,"A chain"]].map(([start,end,title])=>
@@ -173,6 +198,7 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
       {protein&&<a href={isGene?"#"+protein.id:"#gene-"+protein.id}>{isGene?protein.label+" protein":protein.symbol+" gene"} →</a>}
     </div>
     {product==="insr"&&<div className="structures"><a href="#1irk">1IRK · Inactive</a><a href="#1ir3">1IR3 · Active</a></div>}
+    {protein&&!isGene&&<Prediction key={protein.id} accession={protein.accession}/>}
     <h2>{item.summary}</h2>
     <p>{item.detail}</p>
     {protein&&<>

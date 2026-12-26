@@ -231,3 +231,10 @@ dialog select,.research input:not([type=checkbox]),textarea{border:1px solid #94
 .spatial iframe{border-radius:14px;background:#0a1b26;width:100%;min-height:530px}
 .spatial a{text-decoration:underline}
 @media(max-width:650px){.modebar{margin-inline:2%;font-size:12px}.modebar button{padding:8px 5px}.spatial{margin-inline:1%;min-height:715px}.spatial iframe{min-height:646px}}
+
+.bench-tabs{display:flex;gap:4px;background:#e5ebea;border-radius:9px;padding:4px}
+.bench-tabs button,.prediction button{padding:9px;border-radius:7px;color:#16483f;font-size:13px;font-weight:600;flex:1}
+.bench-tabs [aria-pressed=true],.prediction button{background:#154e47;color:white}
+.prediction{margin-block:14px}
+.prediction iframe,.molecule iframe{width:100%;min-height:560px}
+@media(max-width:650px){.prediction iframe,.molecule iframe{min-height:635px}}

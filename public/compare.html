@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BioVerse · Receptor kinase</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#091924;color:#e7f6ff;font:13px/1.45 system-ui;height:100dvh;display:flex;flex-direction:column}
+header,footer{padding:12px 14px}header,nav,.line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between}
+nav{gap:3px;background:#05131e;border-radius:9px;padding:3px}
+button{font:600 12px system-ui;background:#1d3545;border:1px solid #46616e;color:inherit;padding:8px;border-radius:7px;cursor:pointer;min-height:36px}
+nav button{background:none;border-color:transparent}
+[aria-pressed=true],#play{background:#b8f6de;color:#053b39}
+#stage{position:relative;min-height:220px;flex:1;background:radial-gradient(ellipse,#173849,transparent 75%);overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#tags,#names{position:absolute;inset:0;pointer-events:none}
+#tags span{position:absolute;font:600 11px system-ui;background:#322615e8;color:#ffedac;padding:1px 4px;border-radius:5px;transform:translate(-50%,-100%)}
+#names{padding:5px 12px;display:flex;justify-content:space-between;font-size:12px}
+#names a{height:23px;pointer-events:auto}a{color:#72d7ff}a+a{color:#bdaaff}
+#stage.pair:after{content:"";position:absolute;top:35px;bottom:5%;left:50%;border-left:1px solid #ffffff2b;pointer-events:none}
+#info,small{font-size:12px;color:#bad2dc}
+#scrub{flex:1;width:80px;accent-color:#a5fad3}
+p{margin:7px 0 0}
+#help{color:#ffca73}
+@media(max-width:440px){header,footer{padding:8px}button{padding:6px}header{justify-content:center}}
+</style></head>
+<body><header><nav aria-label="Comparison mode">
+<button id="pair" aria-pressed="true">Side by side</button><button id="overlay" aria-pressed="false">Overlay</button><button id="morph" aria-pressed="false">Morph</button></nav>
+<div><button id="loop">Focus loop</button> <button id="reset">Reset</button></div></header>
+<div id="stage" class="pair"><canvas tabindex="0" aria-label="Matched receptor backbones. Arrow keys rotate. Plus and minus zoom."></canvas><div id="tags"></div><div id="names"><a href="https://www.rcsb.org/structure/1IRK" target="_blank" rel="noreferrer">1IRK · Inactive</a><a href="https://www.rcsb.org/structure/1IR3" target="_blank" rel="noreferrer">1IR3 · Active</a></div></div>
+<footer><div class="line"><button id="play">Play</button><input id="scrub" type="range" min="0" max="100" value="0" aria-label="Interpolation from 1IRK to 1IR3"><output id="percent">0%</output></div>
+<p id="help">Activation loop 1150–1172 · Gold markers at Tyr1158, 1162 and 1163 (phosphorylated in 1IR3)</p>
+<p id="info" role="status">Aligning deposited coordinates…</p>
+<p><small>Interpolated animation of two experimental structures. Only the endpoints are observed. Intermediates do not predict motion or phosphorylation.</small></p>
+</footer>
+<script type="module">
+import("./compare.js").catch(()=>{document.body.dataset.ready="error";document.getElementById("info").textContent="Comparison unavailable. Check WebGL 2 or open the structures above."})
+</script></body></html>

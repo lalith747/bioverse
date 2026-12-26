@@ -10,7 +10,7 @@
 body{margin:0;font:13px system-ui;color:#324a40;height:100dvh;display:flex;flex-direction:column}
 #view{position:relative;flex:1;min-height:150px}
 #status{position:absolute;inset:40% 0 auto;text-align:center;background:white;padding:12px;z-index:10}
-fieldset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:9px;border:0;border-bottom:1px solid #dde3de;margin:0;min-width:0}
+fieldset{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:9px;border:0;border-bottom:1px solid #dde3de;margin:0;min-width:0}
 label{font-size:11px;font-weight:600;min-width:0}
 select,button{font:13px system-ui;background:white;color:#243f33;border:1px solid #c4cfc7;border-radius:4px;padding:6px;cursor:pointer;min-height:36px}
 select{display:block;width:100%;margin-top:3px}
@@ -18,24 +18,39 @@ select{display:block;width:100%;margin-top:3px}
 .controls output{flex:1;font-size:12px}
 .controls button{background:#355c4b;color:white}
 @media(max-width:500px){fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}.controls button{font-size:12px}}
+#legend,#tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 9px;font-size:11px}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0003;margin-right:3px}
+#tools button{font-size:12px}#distance{flex:1}
+#panel{position:absolute;right:6px;top:6px;background:#fffffff2;border-radius:8px;padding:10px;max-width:172px;box-shadow:0 2px 15px #14263726;font-size:12px;line-height:1.5}
+#panel button{float:right;min-height:24px;padding:2px 6px}
+#wrap{position:relative;flex:1;display:flex;min-height:180px}
+@media(max-width:500px){fieldset{grid-template-columns:repeat(6,minmax(0,1fr))}label{grid-column:span 2}label:nth-child(-n+2){grid-column:span 3}select{font-size:12px;padding:4px}.controls{flex-wrap:wrap}}
 </style></head>
 <body>
 <fieldset disabled>
-  <label>Representation<select id="mode"><option value="cartoon">Cartoon</option><option value="ball-and-stick">Ball and stick</option><option value="molecular-surface">Surface</option></select></label>
+  <label>Representation<select id="mode"><option value="cartoon">Cartoon</option><option value="ball-and-stick">Ball and stick</option><option value="molecular-surface">Surface</option><option value="spacefill">Spacefill</option></select></label>
+  <label>Colour<select id="colour"><option value="chain-id">Chain</option><option value="secondary-structure">Secondary structure</option><option value="hydrophobicity">Hydrophobicity</option></select></label>
   <label>Chain<select id="chain"><option value="">All chains</option></select></label>
   <label>Residue<select id="residue"><option value="">All residues</option></select></label>
   <label>Ligand / ion<select id="ligand"><option value="">None</option></select></label>
 </fieldset>
-<div id="view"></div>
-<div id="status" role="status">Loading experimental coordinates…</div>
+<div id="legend"></div>
+<div id="wrap"><div id="view"></div><aside id="panel" hidden><button aria-label="Close details" id="close">×</button><strong id="picked"></strong><div id="feature"></div><a target="_blank" rel="noreferrer" id="entry"></a></aside></div>
+<div id="tools"><button id="measure" disabled>Measure Cα</button><span id="distance" role="status">Pick a residue to inspect</span><button id="png" disabled>Save PNG</button></div>
+<div id="status" role="status">Loading molecular coordinates…</div>
 <div class="controls"><output aria-live="polite">Author residue numbers</output><button id="site" hidden>Site 1162</button><button id="reset" disabled>Reset view</button></div>
 <script src="/molstar.js"></script>
 <script>
 const requested=new URLSearchParams(location.search).get("id");
-const id=["1irk","1ir3"].includes(requested)?requested:"1mso";
+const af=new URLSearchParams(location.search).get("af");
+const predicted=["P01308","P06213","P35568","Q9Y4H2","P27986","P42336","P31751","O60343","P14672","P31749","O15530"].includes(af);
+const id=predicted?af:["1irk","1ir3"].includes(requested)?requested:"1mso";
 const select=key=>document.getElementById(key);
 const chain=select("chain"), residue=select("residue"), ligand=select("ligand"), mode=select("mode");
 const output=document.querySelector("output");
+const colour=select("colour");
+colour.add(predicted?new Option("pLDDT confidence","plddt-confidence"):new Option("B-factor (Å²)","uncertainty"));
+if(predicted)colour.value="plddt-confidence";
 const fieldset=document.querySelector("fieldset");
 
 // OrderedSet indices are offsets into the unit, not global atom identifiers.
@@ -93,11 +108,29 @@ async function render(){
   const polymer=await builders.tryCreateComponentStatic(root,"polymer");
   let representation;
   async function display(type){
-    const next=await builders.representation.addRepresentation(polymer,{type,color:"chain-id"});
+    const next=await builders.representation.addRepresentation(polymer,{type,color:colour.value});
     if(!next.obj)throw Error("Representation unavailable");
     if(representation)await plugin.state.data.build().delete(representation.ref).commit();
     representation=next;
     document.body.dataset.mode=type;
+    document.body.dataset.colour=colour.value;
+    const legend=select("legend");
+    const data=plugin.representation.structure.themes.colorThemeRegistry.create(colour.value,{structure:polymer.obj.data}).legend;
+    const hex=n=>"#"+n.toString(16).padStart(6,"0");
+    legend.replaceChildren();
+    if(data?.table){
+      for(const [name,c] of data.table){
+        if(["rna","dna","carbohydrate"].includes(name))continue;
+        const tag=document.createElement("span"),dot=document.createElement("i");
+        dot.style.background=hex(c);
+        tag.append(dot,({"Very Low":"<50","Low":"50–70","Confident":"70–90","Very High":">90"})[name]||name);
+        legend.append(tag);
+      }
+    }else if(data?.colors){
+      const ramp=document.createElement("span");
+      ramp.style.cssText="width:40%;height:9px;border-radius:6px;background:linear-gradient(90deg,"+data.colors.map(hex).join(",")+")";
+      legend.append(data.minLabel,ramp,data.maxLabel);
+    }
   }
   await display("cartoon");
   for(const type of ["ligand","ion"]){
@@ -106,8 +139,8 @@ async function render(){
   }
   const {chains,ligands}=indexStructure(structure);
   const selection=plugin.managers.structure.selection;
-  for(const key of chains.keys())chain.add(new Option("Chain "+key,key));
-  for(const key of ligands.keys())ligand.add(new Option(key,key));
+  for(const key of chains.keys())chain.add(new Option(id==="1ir3"&&key==="B"?"B · Substrate":"Chain "+key,key));
+  for(const key of ligands.keys())ligand.add(new Option(key.startsWith("ANP")?key+" · ATP analogue":key,key));
   function fillResidues(){
     residue.length=1;
     for(const [key,groups] of chains){
@@ -129,7 +162,73 @@ async function render(){
     }
     output.textContent=label;
   }
+  let measuring=false,first=null;
+  const hint=select("distance"),panel=select("panel");
+  function clearMeasure(){
+    measuring=false;first=null;
+    hint.textContent="Pick a residue to inspect";
+    select("measure").textContent="Measure Cα";
+  }
+  select("measure").onclick=()=>{
+    if(measuring||first)return clearMeasure();
+    measuring=true;
+    select("measure").textContent="Clear";
+    hint.textContent="Choose two residues on the model or from the list";
+  };
+  function inspect(g){
+    const {unit,indices,code,author,number}=g;
+    const atom=indices.map(i=>unit.elements[i]).find(i=>unit.model.atomicHierarchy.atoms.label_atom_id.value(i)==="CA");
+    const n=+number;
+    const acc=predicted?id:id==="1mso"?"P01308":author==="A"?"P06213":"";
+    const pos=predicted?n:id==="1mso"?n+("AC".includes(author)?89:24):n+27;
+    const title=author+" · "+code+" "+number;
+    select("picked").textContent=title;
+    const entry=select("entry");
+    entry.textContent=acc?acc+" · "+pos+" ↗":"";
+    entry.href="https://www.uniprot.org/uniprotkb/"+acc+"/entry#sequence-features";
+    let feature=!acc?"Substrate peptide":acc==="P01308"?pos<=24?"Signal peptide":pos<=54?"Insulin B chain":pos<=56?"Processing site":pos<=87?"C-peptide":pos<=89?"Processing site":"Insulin A chain":
+      acc==="P06213"&&[1185,1189,1190].includes(pos)?"Activation loop · Autophosphorylation site":
+      acc==="P06213"&&pos>=1023&&pos<=1298?"Protein kinase domain":"";
+    if(!predicted&&acc==="P06213"&&[981,984].includes(n))feature="Differs from canonical sequence";
+    const detail=select("feature");
+    const score=atom==null?"":(predicted?" · pLDDT ":" · Cα B ")+unit.model.atomicConformation.B_iso_or_equiv.value(atom).toFixed(1)+(predicted?"":" Å²");
+    detail.textContent=(feature||"Sequence position")+score;
+    if(!feature&&acc){
+      features??=fetch("https://rest.uniprot.org/uniprotkb/"+acc+".json").then(r=>r.json()).then(r=>r.features).catch(()=>[]);
+      features.then(list=>{
+        if(select("picked").textContent!==title)return;
+        const match=list?.find(f=>["Domain","Region","Transmembrane","Modified residue","Active site","Binding site"].includes(f.type)&&pos>=f.location.start.value&&pos<=f.location.end.value);
+        if(match)detail.textContent=(match.description||match.type)+score;
+      });
+    }
+    panel.hidden=false;
+    if(!measuring||atom==null)return;
+    const p=new Float32Array(3);unit.conformation.position(atom,p);
+    if(!first){first={p,title};hint.textContent=title+" → choose second";return}
+    hint.textContent=first.title+" ↔ "+title+" · "+Math.hypot(...p.map((v,i)=>v-first.p[i])).toFixed(2)+" Å";
+    measuring=false;
+  }
+  let features;
+  select("close").onclick=()=>panel.hidden=true;
+  plugin.behaviors.interaction.click.subscribe(({current:{loci}})=>{
+    if(loci.kind!=="element-loci"||!loci.elements.length)return;
+    const {unit,indices}=loci.elements[0];
+    const offset=typeof indices==="number"?new Int32Array(new Float64Array([indices]).buffer)[0]:indices[0];
+    const g=[...chains.values()].flat().find(g=>g.unit.id===unit.id&&g.indices.some(i=>g.unit.elements[i]===unit.elements[offset]));
+    if(g){
+      chain.value=g.author;fillResidues();residue.value=g.author+":"+g.number;ligand.value="";
+      inspect(g);output.textContent="Chain "+g.author+" · "+g.code+" "+g.number;
+    }
+  });
+  select("png").onclick=()=>{
+    const a=document.createElement("a");
+    a.download=id+"-"+mode.value+".png";
+    a.href=select("view").querySelector("canvas").toDataURL("image/png");
+    a.click();
+  };
+  select("png").disabled=select("measure").disabled=false;
   function selectChain(){
+    panel.hidden=true;
     ligand.value="";
     fillResidues();
     const groups=chains.get(chain.value)||[];
@@ -141,26 +240,29 @@ async function render(){
     const group=chains.get(key).find(r=>r.number===num);
     ligand.value="";
     const canonical=key==="A"&&num==="1162"&&["1irk","1ir3"].includes(id.toLowerCase())?" · P06213 Tyr1189":"";
+    inspect(group);
     focus([group],"Chain "+key+" · "+group.code+" "+num+canonical);
   }
   chain.onchange=selectChain;
   residue.onchange=selectResidue;
   ligand.onchange=()=>{
+    panel.hidden=true;
     const group=ligands.get(ligand.value);
     chain.value="";
     fillResidues();
     focus(group?[group]:[],ligand.value||"All chains");
   };
-  mode.onchange=async()=>{
+  colour.onchange=mode.onchange=async()=>{
     fieldset.disabled=true;
     try{await display(mode.value)}
     catch(error){
       console.error(error);
+      colour.value=document.body.dataset.colour;
       mode.value=document.body.dataset.mode;
       output.textContent="Style unavailable. Try another representation.";
     }finally{fieldset.disabled=false}
   };
-  if(id!=="1mso"){
+  if(!predicted&&id!=="1mso"){
     select("site").hidden=false;
     select("site").onclick=()=>{
       chain.value="A";
@@ -169,7 +271,7 @@ async function render(){
       selectResidue();
     };
   }
-  select("reset").onclick=()=>{chain.value="";selectChain()};
+  select("reset").onclick=()=>{clearMeasure();chain.value="";selectChain()};
   select("reset").disabled=false;
   fillResidues();
   plugin.canvas3d.requestCameraReset({durationMs:0});
@@ -180,6 +282,6 @@ async function render(){
 render().catch(error=>{
   console.error(error);
   document.body.dataset.ready="error";
-  select("status").innerHTML='3D unavailable. <a target="_blank" rel="noreferrer" href="https://www.rcsb.org/3d-view/'+id.toUpperCase()+'">Explore '+id.toUpperCase()+' at RCSB ↗</a>';
+  select("status").innerHTML=predicted?'<a target="_blank" rel="noreferrer" href="https://alphafold.ebi.ac.uk/entry/'+id+'">View prediction at AlphaFold DB ↗</a>':'3D unavailable. <a target="_blank" rel="noreferrer" href="https://www.rcsb.org/3d-view/'+id.toUpperCase()+'">Explore '+id.toUpperCase()+' at RCSB ↗</a>';
 });
 </script></body></html>
