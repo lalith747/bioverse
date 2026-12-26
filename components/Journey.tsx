@@ -76,6 +76,7 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
       const target=e.target as HTMLElement;
       if(!stop||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||target.closest("select,input,textarea,.graph,iframe"))return;
       const main=target.closest("main");
+      if(main?.querySelector(".spatial"))return;
       const frame=target.closest(".frame");
       const d=Math.sign(e.deltaY);
       if(frame&&frame.scrollHeight>frame.clientHeight+2)return;

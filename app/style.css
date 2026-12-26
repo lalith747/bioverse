@@ -223,3 +223,11 @@ dialog select,.research input:not([type=checkbox]),textarea{border:1px solid #94
 .em-strip span{aspect-ratio:4.6;background:#fff}
 .em-strip img{width:100%;left:0;top:-141%}
 .em-strip small{display:block;margin-top:6px}
+
+.modebar{margin:0 5% 12px;display:flex;flex-wrap:wrap;gap:4px;font-size:13px}
+.modebar button{border-radius:6px;border:1px solid #9cb9ae;color:#244e47;background:white}
+.modebar button[aria-pressed=true]{background:#174940;color:white;border-color:#174940}
+.spatial{margin:0 3% 10px;flex:1;min-height:585px;display:flex;flex-direction:column;gap:8px}
+.spatial iframe{border-radius:14px;background:#0a1b26;width:100%;min-height:530px}
+.spatial a{text-decoration:underline}
+@media(max-width:650px){.modebar{margin-inline:2%;font-size:12px}.modebar button{padding:8px 5px}.spatial{margin-inline:1%;min-height:715px}.spatial iframe{min-height:646px}}

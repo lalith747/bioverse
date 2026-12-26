@@ -113,6 +113,15 @@ function Secretion(){
     <a href="#islet">← Return to stained cells</a>
   </article>
 }
+function SpatialView({id}:{id:string}){
+  const cell=id==="beta";
+  return <section className="spatial">
+    <iframe title={cell?"3D beta cell":id==="body"?"3D human torso":"3D pancreas"} src={"/space.html?scene="+id} allowFullScreen/>
+    <small>{cell?<>BioVerse · 3D teaching model · CC BY 4.0 · <a href={sources.biogenesis[1]} target="_blank" rel="noreferrer">Granule biology ↗</a> · <a href="#granule">Human microscopy →</a></>:<>
+      <a href={sources.bp[1]} target="_blank" rel="noreferrer">BodyParts3D, © The Database Center for Life Science ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Adapted meshes · {id==="body"?"Illustrative fat layer":"Illustrative regions and enlarged islets"}
+    </>}</small>
+  </section>
+}
 function Visual({item,sequence}:{item:Entity,sequence:string}){
   const {id}=item;
   if(id==="body")return <Plate id="body"/>;
@@ -185,6 +194,13 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
   </article>
 }
 export default function Explorer({sequence}:{sequence:string}){
+  const [model,setModel]=useState(false);
+  function switchView(on:boolean){
+    setModel(on);
+    const url=new URL(location.href);
+    if(on)url.searchParams.set("view","3d");else url.searchParams.delete("view");
+    history.replaceState(history.state,"",url);
+  }
   const [resolved,setResolved]=useState(false);
   const [selection,setSelection]=useState(0);
   const [tissue,setTissue]=useState<"Muscle"|"Adipose">("Muscle");
@@ -214,6 +230,7 @@ export default function Explorer({sequence}:{sequence:string}){
         openResearch("saved");
         return;
       }
+      setModel(new URLSearchParams(location.search).get("view")==="3d");
       setId(byId.has(key)?key:"pancreas");
       setPanel("");setResearch("");dialog.current?.close();
     };
@@ -249,6 +266,7 @@ export default function Explorer({sequence}:{sequence:string}){
       document.getElementById("show-"+panel)?.focus({preventScroll:true});
     };
   },[panel]);
+  const hasModel=["body","pancreas","beta"].includes(id);
   const item=byId.get(id)!;
   const next=stages[stages.indexOf(id)+1];
   const related=edges.filter(e=>e.from===id||e.to===id);
@@ -277,7 +295,11 @@ export default function Explorer({sequence}:{sequence:string}){
       <main key={id} id="content" tabIndex={-1}>
         {id==="pancreas"&&<a className="start-body" href="#body">From body to atoms <span>Start exploring →</span></a>}
         <div className="title"><small>{item.type}　/　<i>{item.organism}</i></small><h1 tabIndex={-1}>{item.name}</h1></div>
-        {resolved&&(id==="signal"?<Pathway {...{selection,setSelection,tissue,setTissue}}/>:<Visual item={item} sequence={sequence}/>)}
+        {hasModel&&<div className="modebar" role="group" aria-label="View mode">
+          <button aria-pressed={!model} onClick={()=>switchView(false)}>{id==="beta"?"Microscopy & secretion":"Anatomical plate"}</button>
+          <button aria-pressed={model} onClick={()=>switchView(true)}>◇　Interactive 3D</button>
+        </div>}
+        {resolved&&(hasModel&&model?<SpatialView id={id}/>:id==="signal"?<Pathway {...{selection,setSelection,tissue,setTissue}}/>:<Visual item={item} sequence={sequence}/>)}
         <footer><button id="show-context" aria-controls="atlas-context" aria-expanded={panel==="context"} className="mobile" onClick={()=>setPanel("context")}>Evidence & details</button>
           <a className="next" href={"#"+(id==="body"?"pancreas":id==="granule"?"ins":stages.includes(id)?next||"pancreas":"signal")}>{id==="body"?"Pancreas":id==="granule"?"INS gene":stages.includes(id)?next?label(next):"Pancreas":"Insulin signalling"}　→</a>
         </footer>
