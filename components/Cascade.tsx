@@ -37,7 +37,7 @@ export default function Cascade({comparison=false,onReaction}:{comparison?:boole
       onUpdate:()=>{
         const t=Math.min(8,clock.t);
         const n=Math.min(7,Math.floor(t));
-        if(Math.floor(current.current)!==n)onReaction?.(stages[n].edge);
+        if(Math.min(7,Math.floor(current.current))!==n)onReaction?.(stages[n].edge);
         current.current=t;
         if(!still||t===8||n!==index)setTime(t);
       },onComplete:()=>play(false)});
@@ -86,6 +86,6 @@ export default function Cascade({comparison=false,onReaction}:{comparison?:boole
       <p>① <a href={sources.muscleIRS[1]} target="_blank" rel="noreferrer">IRS1 and PI3K signalling ↗</a> · ② <a href={sources.muscleGLUT[1]} target="_blank" rel="noreferrer">GLUT4 delivery ↗</a></p>
       <p>The same insulin input is shown on both sides. Defects vary and <a href={sources.variableAKT[1]} target="_blank" rel="noreferrer">AKT activity may be preserved ↗</a>. Icon counts and timing are illustrative. Insulin resistance can precede diabetes.</p>
     </div>}
-    <small>Gold marks the current step · P = phosphate · Purple = GLUT4 · Hexagons = glucose{still?" · Motion off, static steps":""}</small>
+    <small>Gold marks the current step or its cargo · P = phosphate · Purple = GLUT4 · Hexagons = glucose{still?" · Motion off, static steps":""}</small>
   </section>
 }

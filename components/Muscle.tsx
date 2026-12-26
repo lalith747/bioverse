@@ -16,7 +16,7 @@ export default function Muscle({time,resistant=false}:{time:number;resistant?:bo
   const routes=["M44 47V80","M44 91V122","M47 130L65 155","M91 157Q130 158 128 125","M153 113L180 93L178 158","M159 185Q158 210 127 216","M140 227L214 255"];
   return <div className="muscle" data-cell={resistant?"resistant":"healthy"}>
     <div className="muscle-title">{name}</div>
-    <svg viewBox="0 0 310 307" role="img" aria-label={name+" skeletal muscle, "+(stage<6?"signal stage "+(stage+1):resistant?"reduced GLUT4 delivery and uptake":"GLUT4 delivery and uptake")}>
+    <svg className="detailed" viewBox="0 0 310 307" role="img" aria-label={name+" skeletal muscle, "+(stage<6?"signal stage "+(stage+1):resistant?"reduced GLUT4 delivery and uptake":"GLUT4 delivery and uptake")}>
       <defs>
         <pattern width="10" height="18" id={id+"bilayer"} patternUnits="userSpaceOnUse" y="68">
           <path d="M4 3v5m3-5v5M4 15v-5m3 5v-5" stroke="#378991" strokeWidth="1.6"/>
@@ -31,7 +31,7 @@ export default function Muscle({time,resistant=false}:{time:number;resistant?:bo
       <text x="126" y="22" fill="#bdd5e0" fontSize="11">Outside cell</text>
       <text x="54" y="293" fill="#bdd5e0" fontSize="11">Muscle cell</text>
       <rect y="68" width="310" height="18" fill={"url(#"+id+"bilayer)"}/>
-      {routes.map((d,i)=><g key={i}>
+      {routes.map((d,i)=><g key={i} opacity={i===6?1-at(6):1}>
         <path d={d} fill="none" stroke="#466374" strokeWidth="2" strokeDasharray="3 4"/>
         <path d={d} pathLength="1" strokeDasharray="1" strokeDashoffset={1-at(i)} fill="none" stroke={resistant&&(i===3||i===4)?"#ff987d":lit(i)} strokeWidth={resistant&&i===3?1.4:3} strokeLinecap="round"/>
       </g>)}
@@ -50,6 +50,7 @@ export default function Muscle({time,resistant=false}:{time:number;resistant?:bo
       {spot(107,219,"TBC1D4",5,76)}
       <g opacity={at(5)}><circle cx="64" cy="218" r="8" fill="#ffda85"/><text x="64" y="222" fill="#142637">P</text></g>
       {resistant&&stage>=2&&<g><circle cx="21" cy="155" r="10" fill="#ffa788"/><text x="21" y="159" fill="#291e20">1</text></g>}
+      {stage===7&&<path d="M211 52H297" stroke="#ffdd91" strokeWidth="2" strokeDasharray="2 4"/>}
       {[223,254,285].map((x,i)=>{
         const moves=!resistant||i===1;
         const rise=moves?at(6):0;
@@ -72,6 +73,31 @@ export default function Muscle({time,resistant=false}:{time:number;resistant?:bo
       <text x="253" y="16" fill="#ffda91" fontSize="11">Glucose</text>
       <text x="253" y={at(6)===1?107:302} fill="#d6caff">GLUT4</text>
       {resistant&&stage>=6&&<g><circle cx="219" cy="126" r="10" fill="#ffa788"/><text x="219" y="130" fill="#291e20">2</text></g>}
+    </svg>
+    <svg className="compact" viewBox="0 0 154 254" role="img" aria-label={name+" muscle cell. "+(stage<6?"Signal step "+(stage+1):resistant?"Fewer surface transporters":"More surface transporters")}>
+      <rect width="154" height="46" fill="#17364a"/>
+      <path d="M0 49H154M0 57H154" stroke="#72bdc2" strokeWidth="5" strokeDasharray="4 1"/>
+      <path d="M16 34Q40 48 64 34M40 40V210" stroke="#84bac4" strokeWidth="4" fill="none"/>
+      <path d="M40 62V210" pathLength="1" strokeDasharray="1" strokeDashoffset={1-Math.min(1,Math.max(0,(time-1)/5))} strokeWidth="3" stroke={resistant&&stage>=2?"#ffa788":"#7eedcf"}/>
+      {spot(40,14+10*at(0),"Insulin",0,65)}
+      {spot(40,65,"INSR",1,54)}
+      {spot(40,99,"IRS1/2",2,64,resistant)}
+      {spot(40,133,"PI3K",3,55,resistant)}
+      {spot(40,167,"AKT2",4,58)}
+      {spot(40,201,"TBC1D4",5,74)}
+      <text x="115" y="241" fill="#d6caff" fontSize="11">GLUT4</text>
+      {[91,117,142].map((x,i)=>{
+        const moves=!resistant||i===1;
+        const rise=moves?at(6):0;
+        const y=53+(1-rise)*(135+(i===1?21:0));
+        return <g key={i}>
+          <circle cx={x} cy={y+9} r="10" fill="#254c66" stroke="#8bcbdd" strokeWidth="2" opacity={1-rise}/>
+          <path d={"M"+(x-5)+" "+(y-8)+"v16m10 -16v16"} stroke="#c1abff" strokeWidth="6" strokeLinecap="round"/>
+          <path d="M-6 0L-3 -6H3L6 0L3 6H-3Z" fill="#ffc263" transform={"translate("+x+" "+(20+(moves?110*at(7):0))+")"}/>
+        </g>
+      })}
+      {resistant&&stage>=2&&<text x="83" y="108" fontSize="18" fill="#ffb195">①</text>}
+      {resistant&&stage>=6&&<text x="112" y="86" fontSize="18" fill="#ffb195">②</text>}
     </svg>
     {stage>=6&&<div className="cell-result">{stage===6?(resistant?"Fewer surface transporters":"More surface transporters"):(resistant?"Reduced uptake":"Greater uptake")}</div>}
   </div>

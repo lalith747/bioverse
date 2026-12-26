@@ -1,5 +1,11 @@
 # BioVerse | 24 December 2026
 
+## Phase 4 · 26 December 2026
+
+[Muscle cascade](https://bioverse-inky.vercel.app/#signal) starts paused. [Type 2 diabetes](https://bioverse-inky.vercel.app/#diabetes) opens the paired outcome with Replay. Full and compact diagrams share one clock. Compare, pause, pick a stage, change speed or inspect a molecule. The existing twelve-reaction graph and tissue controls follow the player.
+
+Cloud Chromium opened all 13 molecule choices across eight stages. The new checks cover both widths, pausing, transport endpoints, speed, reduced motion, evidence, linked structures and step changes. See Actions on the release commit for final results. Icon counts are illustrative. See [evidence and limits](SCIENCE.md#phase-4). Independent scientific review and physical device checks are outstanding. Phase 5 awaits approval.
+
 ## Phase 3 · 26 December 2026
 
 Open [1IRK](https://bioverse-inky.vercel.app/#1irk) and choose Compare. Pair, overlay and morph share one camera. The superposition is specific to 1IRK / 1IR3. [Methods and reuse](SCIENCE.md#phase-3). Atomic inspection, PNG export and Cα measurements remain in Mol*. Protein records offer 11 AlphaFold predictions on demand.
