@@ -26,11 +26,14 @@ function add(key,obj,pick=true){
 function draw(){renderer.render(scene,camera)}
 let frame=0,active="",hover="",ready=false;
 const home=body?[v(0,37,0),v(.08,.01,1),660]:cell?[v(),v(.1,.16,1),11.7]:[v(9,-10,3),v(.04,.19,1),175];
+function reduced(){
+  return matchMedia("(prefers-reduced-motion: reduce)").matches||((parent===window||document.referrer.startsWith(location.origin+'/'))&&!!parent.document.querySelector(".motion[aria-pressed=true]"));
+}
 function fly(target,direction,span,instant=false){
  cancelAnimationFrame(frame);
  const dest=direction.clone().normalize().multiplyScalar(span*1.64/Math.min(1,camera.aspect)).add(target);
  const pos=camera.position.clone(),from=controls.target.clone(),start=performance.now();
- const still=instant||matchMedia("(prefers-reduced-motion: reduce)").matches||((parent===window||document.referrer.startsWith(location.origin+'/'))&&parent.document.querySelector(".motion[aria-pressed=true]"));
+ const still=instant||reduced();
  function tick(t){
    const u=still?1:Math.min(1,(t-start)/620),a=u*u*(3-2*u);
    controls.target.lerpVectors(from,target,a);camera.position.lerpVectors(pos,dest,a);controls.update();draw();
@@ -78,7 +81,10 @@ function resize(){
  if(!active)fly(...home,true);else draw();
 }
 const observer=new ResizeObserver(resize);observer.observe(stage);
-controls.addEventListener("change",draw);
+controls.addEventListener("change",()=>{
+   canvas.dataset.camera=camera.position.toArray().map(x=>x.toFixed(3)).join(",");
+   draw();
+});
 controls.addEventListener("start",()=>cancelAnimationFrame(frame));
 function zoom(f){
  cancelAnimationFrame(frame);camera.position.sub(controls.target).multiplyScalar(f).add(controls.target);controls.update();draw();
@@ -107,7 +113,7 @@ canvas.onpointermove=e=>{
  if(!ready||e.buttons||e.pointerType==="touch")return;
  const k=hit(e),tip=$("tip");tip.hidden=!items.has(k);
  if(!tip.hidden){tip.textContent=items.get(k).name;tip.style.left=Math.max(4,Math.min(stage.clientWidth-tip.offsetWidth-5,e.offsetX+12))+"px";tip.style.top=Math.max(3,e.offsetY-38)+"px"}
- if(hover!==k){hover=k;paint()}
+ if(hover!==k){hover=k;items.get("pancreas")?.hover?.(k);paint()}
 };
 canvas.onpointerleave=()=>{hover="";$("tip").hidden=true;paint()};
 canvas.addEventListener("webglcontextlost",()=>{document.body.dataset.ready="failed";$("loading").hidden=false;$("loading").textContent="Graphics context lost. Use the plate or microscopy view."});
@@ -119,7 +125,7 @@ window.addEventListener("pagehide",e=>{
 });
 $("kind").textContent=cell?"β cell · schematic":body?"Human torso · atlas":"Pancreas · atlas";
 const model=await (cell?import("./cell.js"):import("./organs.js"));
-const reset=await model.build({T,v,mat,register,add,tool,draw,rnd,body,items,scene});
+const reset=await model.build({T,v,mat,register,add,tool,draw,rnd,body,items,scene,reduced,describe});
 function restore(){
  active="";hover="";reset();
  describe(...(cell?["Inside a beta cell","Teaching model. Select an organelle to focus. Checkboxes control visibility. Shapes, counts and sizes are illustrative."]:body?["Human torso","Front view · the person’s right is on your left. Select a tissue to zoom. The gold fat patch is illustrative."]:["Pancreas and ducts","Move Cutaway to expose the duct tree. Region boundaries are approximate. Gold islet markers are enlarged examples."]));

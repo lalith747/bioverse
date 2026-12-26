@@ -1,11 +1,11 @@
-export function build({T,v,mat,register,add,tool,rnd,items}){
+export function build({T,v,mat,register,add,tool,rnd,items,reduced,describe,draw}){
  const colors={mem:"#50c8b9",nucleus:"#9485e9",er:"#488fcc",golgi:"#ed9e75",mito:"#ef7651",granules:"#ffe083",transport:"#88e5b2",receptor:"#f3a0c6"};
  const parts=[
  ["nucleus","Nucleus","The INS gene is transcribed here. Its messenger RNA leaves through nuclear pores.",v(-1.45,.35,.3),5.4],
  ["er","Rough ER","Ribosomes translate preproinsulin. The signal peptide is removed and proinsulin folds in the ER.",v(-2,.5,.05),7.7],
  ["golgi","Golgi","The Golgi sorts proinsulin into immature secretory granules, where processing continues.",v(1.95,.32,1.05),4.6],
  ["mito","Mitochondria","Mitochondrial metabolism helps increase the ATP to ADP ratio that couples glucose sensing to secretion.",v(1.9,-2.22,1.41),3.65],
- ["granules","Insulin granules","Dense-core vesicles store processed insulin. Calcium entry can trigger fusion with the plasma membrane.",v(-.4,-3.3,1.6),5.1],
+ ["granules","Insulin granules","Dense-core vesicles store processed insulin. Calcium entry can trigger fusion with the plasma membrane.",v(2.12,-3.34,1.8),5.65],
  ["mem","Membrane","The plasma membrane separates the cell from its surroundings. The front is cut away to reveal the cytoplasm.",v(),11.6],
  ["transport","GLUT1 & GLUT2","Glucose enters via transporters. GLUT1 is prominent in human beta cells. GLUT2 is less abundant than in rodents. Symbols are enlarged.",v(3.98,1.4,2.35),3.9],
  ["receptor","GLP-1 receptor","GLP-1 receptor signalling can amplify glucose-stimulated insulin secretion. Pink symbols illustrate receptors, not atomic structures.",v(-3.88,-1.4,2.55),3.85]
@@ -100,5 +100,43 @@ export function build({T,v,mat,register,add,tool,rnd,items}){
   }
  }
  const slide=tool("Membrane opacity",39,n=>{membrane.material.opacity=n/100;lipid.material.opacity=n/85});
- return ()=>{slide.value=39;slide.oninput();for(const item of items.values()){item.input.checked=true;item.objects.forEach(o=>o.visible=true)}};
+ const animate=document.createElement("button");
+ animate.textContent="Show release";document.getElementById("tools").append(animate);
+ const direction=v(.49,-.78,.385).normalize();
+ const cargo=ball("granules","#ffcb75",v(),.21),packet=ball("granules","#faf7c0",v(),.28,.28,.28,{opacity:.32,transparent:true,depthWrite:false});
+ const insulin=beads("granules",Array.from({length:26},()=>[v(),.045]),"#ffc868",1);
+ insulin.frustumCulled=false;
+ const dispersion=Array.from({length:26},()=>unit().multiplyScalar(.55));
+ let raf;
+ function halt(){
+   cancelAnimationFrame(raf);cargo.visible=packet.visible=insulin.visible=false;
+   animate.textContent="Show release";
+ }
+ const layer=items.get("granules").input,change=layer.onchange;
+ layer.onchange=()=>{change();halt();draw()};
+ animate.onclick=()=>{
+   if(animate.textContent==="Stop"){halt();draw();return}
+   if(!layer.checked)layer.click();
+   items.get("granules").btn.click();
+   describe("Granule fusion","A granule reaches the membrane and releases insulin by exocytosis. Distances, timing and particles are schematic.");
+   const start=performance.now();animate.textContent="Stop";
+   function release(now){
+     const t=reduced()?1:Math.min(1,(now-start)/4600);
+     const phase=Math.min(1,t/.64),u=Math.max(0,(t-.64)/.36);
+     cargo.visible=packet.visible=u<.25;
+     cargo.position.copy(direction).multiplyScalar(3.1+phase*1.85);
+     packet.position.copy(cargo.position);
+     packet.scale.setScalar(.28*(1-u));cargo.scale.setScalar(.21*(1-u));
+     insulin.visible=u>0;
+     dispersion.forEach((d,i)=>{
+       const p=direction.clone().multiplyScalar(5+.96*u).addScaledVector(d,u);
+       insulin.setMatrixAt(i,new T.Matrix4().makeScale(.05,.05,.05).setPosition(p));
+     });
+     insulin.instanceMatrix.needsUpdate=true;draw();
+     if(t<1)raf=requestAnimationFrame(release);else animate.textContent="Show release";
+   }
+   release(start);
+ };
+ window.addEventListener("pagehide",halt);
+ return ()=>{slide.value=39;slide.oninput();for(const item of items.values()){item.input.checked=true;item.objects.forEach(o=>o.visible=true)}halt()};
 }

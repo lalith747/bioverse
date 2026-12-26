@@ -25,31 +25,39 @@ export async function build({T,v,mat,register,add,tool,rnd,body,items}){
   register("pancreas","Pancreas","#ffc074","Behind the stomach, the pancreas releases insulin into the blood. Open the Organ level to inspect its ducts.",v(9,-8,0),189);
   register("liver","Liver","#cf6554","The liver responds to insulin by reducing glucose production and supporting glycogen storage.",v(-17,53,0),285);
   register("muscle","Skeletal muscle","#e68a88","Pectoralis major represents skeletal muscle. Insulin promotes movement of GLUT4 to the muscle cell surface.",v(-90,175,20),279);
-  register("fat","Adipose tissue","#fbda7a","Illustrative subcutaneous fat patch beneath abdominal skin. Insulin promotes GLUT4 trafficking in adipocytes.",v(96,-130,48),180);
+  register("fat","Adipose tissue","#fbda7a","Illustrative subcutaneous fat patch beneath abdominal skin. Insulin promotes GLUT4 trafficking in adipocytes.",v(0,-130,67),290);
   const skin=show("skin","#79bbce",.16,false);skin.renderOrder=7;
   show("bone","#d4e5dc",.19,false);meshes.bone.forEach(o=>o.renderOrder=1);
   const liver=show("liver","#ae453d",.63),muscle=show("muscle","#cb5258",.58);
   for(const o of [...meshes.liver,...meshes.muscle])o.renderOrder=3;
   const pancreas=show("pancreas","#ffb559");pancreas.userData.glow=.18;
   show("gut","#d89479",.52,false);show("spleen","#844a69",.53,false);
-  const samples=[];
-  for(let j=0;j<10;j++)for(let i=0;i<8;i++){
-    const x=60+i*8+rnd()*4,y=-175+j*8+rnd()*4;
-    if(((x-90)/33)**2+((y+140)/43)**2>1)continue;
-    cast.set(v(x,y,250),v(0,0,-1));
-    const hit=cast.intersectObject(skin,false)[0];
-    if(hit)samples.push(hit.point.add(v(0,0,-6)));
+  // Derive an illustrative highlight just beneath the abdominal skin.
+  const outside=skin.geometry.getAttribute("position"),idx=skin.geometry.index,values=[],facets=[];
+  const fg=skin.geometry.clone(),fp=fg.attributes.position;
+  for(let i=0;i<outside.count;i++){
+    const x=outside.getX(i),y=outside.getY(i),z=outside.getZ(i);
+    const w=T.MathUtils.smoothstep(y,-225,-151)*(1-T.MathUtils.smoothstep(y,-118,-51))
+      *(1-T.MathUtils.smoothstep(Math.abs(x),108,150))*T.MathUtils.smoothstep(z,-10,43);
+    fp.setXYZ(i,x*.963,y,z-6);
+    values.push(1,.9+.1*rnd(),.86,w);
   }
-  const fat=add("fat",new T.InstancedMesh(new T.IcosahedronGeometry(1,1),mat("#e9b84c"),samples.length));
-  samples.forEach((p,i)=>fat.setMatrixAt(i,new T.Matrix4().makeScale(5+rnd()*2,5+rnd()*2,5).setPosition(p)));
+  for(let i=0;i<idx.count;i+=3){
+    const tri=[idx.getX(i),idx.getX(i+1),idx.getX(i+2)];
+    if(tri.every(j=>values[4*j+3]>.01))facets.push(...tri);
+  }
+  fg.setIndex(facets);fg.setAttribute("color",new T.Float32BufferAttribute(values,4));
+  const fat=add("fat",new T.Mesh(fg,mat("#e8ad52",{opacity:.78,vertexColors:true,transparent:true,depthWrite:false})));
+  fat.renderOrder=4;
   const opacity=tool("Skin opacity",16,a=>skin.material.opacity=a/100);
   const ribs=tool("Skeleton",true,on=>meshes.bone.forEach(m=>m.visible=on));
   for(const [key,item] of items)item.action=()=>{
    liver.material.opacity=key==="pancreas"?.1:.72;
    muscle.material.opacity=key==="muscle"?.94:.46;
+   fat.material.opacity=key==="fat"?.95:.63;
    if(key==="pancreas")item.direction=v(.03,-.25,1);
   };
-  return ()=>{skin.material.opacity=.16;opacity.value=16;ribs.checked=true;ribs.oninput();liver.material.opacity=.63;muscle.material.opacity=.58};
+  return ()=>{fat.material.opacity=.78;skin.material.opacity=.16;opacity.value=16;ribs.checked=true;ribs.oninput();liver.material.opacity=.63;muscle.material.opacity=.58};
  }
  const partitions=[
   ["head","Head","#f2a777","The broad head lies within the curve of the duodenum.",v(-32,-17,4),97],
@@ -85,9 +93,11 @@ export async function build({T,v,mat,register,add,tool,rnd,body,items}){
  const dots=add("islets",new T.InstancedMesh(new T.SphereGeometry(1,10,8),mat("#ffd75d"),inside.length));
  dots.userData.glow=.65;
  inside.forEach((q,i)=>{const r=.58+.59*rnd();dots.setMatrixAt(i,new T.Matrix4().makeScale(r,r,r).setPosition(q))});
- const slide=tool("Cutaway",0,s=>{plane.constant=36-.65*s;gland.material.opacity=.83-.004*s});
+ const halos=add("islets",new T.InstancedMesh(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({color:"#ffbf48",transparent:true,opacity:.17,depthWrite:false,blending:T.AdditiveBlending}),inside.length),false);
+  inside.forEach((p,i)=>halos.setMatrixAt(i,new T.Matrix4().makeScale(1.8,1.8,1.8).setPosition(p)));
+  const slide=tool("Cutaway",0,s=>{plane.constant=36-.65*s;gland.material.opacity=.83-.004*s});
  const near=tool("Neighbours",true,on=>{gut.visible=spleen.visible=on});
- const lights=tool("Islets",true,on=>dots.visible=on);
+ const lights=tool("Islets",true,on=>halos.visible=dots.visible=on);
  const slice=n=>{slide.value=n;slide.oninput()};
  for(const [key] of partitions)items.get(key).action=()=>{slice(0);highlight(key)};
  items.get("duct").action=()=>{highlight(null);slice(72);lights.checked=false;lights.oninput()};

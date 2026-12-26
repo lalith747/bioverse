@@ -1,5 +1,11 @@
 # BioVerse | 24 December 2026
 
+## Phase 2 · 26 December 2026
+
+[Human torso](https://bioverse-inky.vercel.app/?view=3d#body) · [Pancreas](https://bioverse-inky.vercel.app/?view=3d#pancreas) · [Beta cell](https://bioverse-inky.vercel.app/?view=3d#beta)
+
+Choose Interactive 3D to load the standalone Three.js viewer. The original plates and human microscopy remain available. The 3D query parameter follows navigation. Camera orientation resets per scene. See [model provenance](ANATOMY.md) and tests/spatial.spec.ts. Brevo is paused. Obtain approval before moving to molecular Phase 3.
+
 ## Milestone 8 · Multiscale explorer, Phase 1
 
 Open [Body](https://bioverse-inky.vercel.app/#body) or start the guided tour. The original Next links remain available. The eight ruler levels cover twelve stops in data/journey.json. Tissue includes a separate islet field. The granule-to-gene jump traces biosynthesis. The switch from 1MSO to INSR changes molecules and tissue context. Units indicate the scale being discussed. They cannot calibrate an illustration, a gene sequence or the viewer camera.
