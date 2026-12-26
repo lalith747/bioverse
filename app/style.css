@@ -246,3 +246,50 @@ dialog select,.research input:not([type=checkbox]),textarea{border:1px solid #94
 .bench-tabs a{align-self:center;padding:8px;font-size:12px}
 @media(max-width:650px){.bench-tabs{flex-wrap:wrap}.bench-tabs a{text-align:center;flex-basis:100%;padding:3px}}
 .molecule:has(iframe[src="/compare.html"]) .structure-meta{display:none}
+
+.journey main .pathway,.journey main .disease-page{flex:0 0 auto;min-height:max-content}
+.journey main:has(.cascade) footer{position:static;flex-shrink:0}
+.pathway .graph{flex:none;height:clamp(265px,38vh,440px)}
+.cascade{container-type:inline-size;background:#0b2131;color:#ecf6fa;border-radius:14px;padding:14px;overflow:hidden;font:14px/1.5 system-ui;flex:none;min-width:0}
+.cascade-top,.transport,.cascade-links,.cascade-tabs,.cascade-steps,.cells{display:flex;gap:6px;align-items:center}
+.cascade-top{justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
+.cascade-top span,.cascade small{font-size:12px;color:#bad1db}
+.cascade button,.cascade select{background:#18384c;color:#effaff;border:1px solid #486379;border-radius:7px;padding:7px 10px;font-weight:550;font-size:13px;min-height:36px}
+.cascade button:hover:not(:disabled){background:#2b5366;color:white}
+.cascade button:disabled{color:#9caeba;opacity:1}
+.cascade button:focus-visible,.cascade a:focus-visible,.cascade select:focus-visible{outline:3px solid #fed68a;outline-offset:2px}
+.cascade-tabs button{flex:1}
+.cascade-tabs button:last-child{flex:2}
+.cascade [aria-pressed=true],.cascade .run,.cascade [aria-current=step]{background:#a2f1d8;color:#072f2c}
+.cells{align-items:stretch;justify-content:center;margin:12px 0;border-block:1px solid #2f4a5d}
+.muscle{min-width:0;flex:1;max-width:370px;text-align:center}
+.muscle svg{display:block;width:100%;font:600 12px system-ui;text-anchor:middle}
+.muscle-title,.cell-result{padding:6px;font-size:13px;font-weight:650;color:#99efda}
+.muscle[data-cell=resistant] :is(.muscle-title,.cell-result){color:#ffb195}
+.split .muscle+.muscle{border-left:1px solid #3b596b;padding-left:5px}
+.transport,.cascade-links{flex-wrap:wrap}
+.transport .run{flex:1}
+.cascade-steps{margin:10px 0 14px;gap:4px}
+.cascade-steps button{flex:1;padding:0;min-height:32px}
+.cascade-steps [data-past=true]{border-color:#85c8bf}
+.narrative strong{font-size:17px}
+.cascade p{margin:5px 0;font-size:14px;color:#dfecf4}
+.cascade .difference{color:#ffcaab}
+.cascade a{color:#a6ecff;text-decoration:underline;text-underline-offset:3px}
+.cascade-links{margin:10px 0;gap:12px}
+.cascade-links button{margin-left:auto}
+.case-note,.spotlight{margin:12px 0;padding-top:11px;border-top:1px solid #375564}
+.case-note p,.spotlight p{font-size:13px}
+.spotlight iframe{height:610px;border-radius:8px;margin:8px 0}
+.disease-page{padding:0 3% 16px}
+@container(max-width:490px){
+ .cells.split{flex-direction:column;align-items:center}
+ .split .muscle{width:100%;max-width:258px;flex:auto}
+ .split .muscle+.muscle{border:0;border-top:1px solid #3b596b;padding:0}
+ .cascade button,.cascade select{font-size:12px;padding:5px}
+ .transport{gap:4px}
+ .transport button{min-width:30px}
+ .cascade .cascade-steps button{padding:0}
+ .cascade-steps{gap:2px}
+ .narrative strong{font-size:15px}
+}

@@ -51,6 +51,8 @@ const output=document.querySelector("output");
 const colour=select("colour");
 colour.add(predicted?new Option("pLDDT confidence","plddt-confidence"):new Option("B-factor (Å²)","uncertainty"));
 if(predicted){colour.value="plddt-confidence";output.textContent="Predicted · "+id;select("ligand").parentElement.hidden=true;select("ligand").parentElement.style.display="none"}
+const spotlight=new URLSearchParams(location.search).get("spot")==="1";
+if(spotlight){colour.add(new Option("Spotlight","uniform"));colour.value="uniform"}
 const fieldset=document.querySelector("fieldset");
 
 // OrderedSet indices are offsets into the unit, not global atom identifiers.
@@ -108,7 +110,7 @@ async function render(){
   const polymer=await builders.tryCreateComponentStatic(root,"polymer");
   let representation;
   async function display(type){
-    const next=await builders.representation.addRepresentation(polymer,{type,color:colour.value});
+    const next=await builders.representation.addRepresentation(polymer,{type,color:colour.value,...(colour.value==="uniform"?{colorParams:{value:0xe3a126}}:{})});
     if(!next.obj)throw Error("Representation unavailable");
     if(representation)await plugin.state.data.build().delete(representation.ref).commit();
     representation=next;
@@ -118,7 +120,8 @@ async function render(){
     const data=plugin.representation.structure.themes.colorThemeRegistry.create(colour.value,{structure:polymer.obj.data}).legend;
     const hex=n=>"#"+n.toString(16).padStart(6,"0");
     legend.replaceChildren();
-    if(data?.table){
+    if(colour.value==="uniform")legend.textContent="Gold · "+id.toUpperCase()+" polymer"+(id==="1ir3"?" and substrate peptide":"");
+    else if(data?.table){
       for(const [name,c] of data.table){
         if(["rna","dna","carbohydrate"].includes(name))continue;
         const tag=document.createElement("span"),dot=document.createElement("i");

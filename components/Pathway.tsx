@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from "react";
+import Cascade from "./Cascade";
 import type {Core} from "cytoscape";
 import {byId,pathway,sources} from "../data/atlas";
 
@@ -57,6 +58,8 @@ export default function Pathway({selection,setSelection,tissue,setTissue}:{
   },[graph,selection]);
   const source=sources[edge.source];
   return <div className="pathway">
+    <Cascade onReaction={setSelection}/>
+    <h2>Explore individual reactions</h2>
     <div className="switches">
       {(["Muscle","Adipose"] as const).map(key=><button key={key} aria-pressed={key===tissue} onClick={()=>setTissue(key)}>{key==="Muscle"?"Skeletal muscle":"Adipose tissue"}</button>)}
     </div>

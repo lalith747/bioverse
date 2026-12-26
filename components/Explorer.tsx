@@ -5,6 +5,7 @@ import {proteins} from "../data/proteins";
 import {Journey,Trail} from "./Journey";
 import dynamic from "next/dynamic";
 import {getImageProps} from "next/image";
+const Cascade=dynamic(()=>import("./Cascade"),{loading:()=> <p role="status">Loading comparison…</p>});
 const Pathway=dynamic(()=>import("./Pathway"),{loading:()=> <p role="status">Loading pathway…</p>});
 const Research=dynamic(()=>import("./Research"),{ssr:false,loading:()=> <p role="status">Opening workspace…</p>});
 
@@ -185,7 +186,10 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
       </div>)}
     <p>Green marks the two chains retained in mature insulin.</p><a download href="/assets/insulin.fasta">Download precursor FASTA ↓</a>
   </article>;
-  if(id==="diabetes")return <article>
+  if(id==="diabetes")return <article className="disease-page">
+    <Cascade comparison/>
+    <p>Insulin resistance can occur without diabetes. Type 2 diabetes develops when insulin production cannot compensate for the body’s needs. The balance varies from person to person.</p>
+    <a href="#signal">Inspect the signalling pathway →</a>
     <small>Educational schematic · One possible course</small><h2>When compensation falls short</h2>
     {["Target tissues respond less to insulin","Beta cells may initially compensate by secreting more insulin","Blood glucose rises if secretion falls short of demand"].map((step,index)=><div key={step}>{index>0&&<div className="arrow">↓</div>}<div className="step">{step}</div></div>)}
   </article>;

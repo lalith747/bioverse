@@ -36,6 +36,9 @@ export const sources: Record<string,readonly [string,string,string]> = {
   active:["Hubbard · Activated insulin receptor kinase · PMID 9312016","https://doi.org/10.1093/emboj/16.18.5572","EMBO Journal · 1997"],
   pdb: ["RCSB PDB · 1MSO", "https://www.rcsb.org/structure/1MSO", "Experimental structure"],
   paper: ["The structure of T6 human insulin at 1.0 Å resolution · PMID 12595704", "https://doi.org/10.1107/S0907444902023685", "X-ray crystallography"],
+  muscleIRS:["Insulin signalling in human skeletal muscle · PMID 10868945","https://pubmed.ncbi.nlm.nih.gov/10868945/","Human muscle study"],
+  muscleGLUT:["GLUT4 trafficking in human insulin resistance","https://pmc.ncbi.nlm.nih.gov/articles/PMC508827/","Human muscle study"],
+  variableAKT:["Preserved AKT activation in muscle despite lower PI3K activity","https://pmc.ncbi.nlm.nih.gov/articles/PMC408433/","Human muscle study"],
   disease: ["NIDDK · Type 2 diabetes", "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes", "Educational review"]
 } as const;
 type Source = keyof typeof sources;
@@ -62,14 +65,14 @@ export const records = [
   record("1irk","INSR kinase · 1IRK","Molecular structure","Autoinhibited human insulin receptor kinase domain, captured by X-ray diffraction at 2.10 Å.","Chain A covers the intracellular kinase domain only. Author Tyr1162 (UniProt P06213 Tyr1189) occupies the active site. RCSB reports no mutations. EMC is an ethyl mercury ion in the crystal.",["irk","inactive","P06213"],["INSR","Tyr1162","Tyr1189","EMC","autoinhibited"],["1IRK","7997262"]),
   record("1ir3","INSR kinase · 1IR3","Molecular structure","Phosphorylated human receptor kinase domain with a substrate peptide and ATP analogue, resolved at 1.90 Å.","Chain A is an engineered kinase domain with five mutations reported by RCSB. Chain B is a substrate peptide. PTR denotes phosphotyrosine. Chain A PTR1162 corresponds to UniProt P06213 Tyr1189. The crystal includes ANP and magnesium. The extracellular receptor is absent.",["ir3","active","P06213"],["INSR","PTR","PTR1162","Tyr1189","ANP","phosphorylated","ATP analogue"],["1IR3","9312016"]),
   record("1mso","Human insulin · 1MSO","Molecular structure","Experimental T₆ human insulin crystal structure determined by X-ray diffraction at 1.00 Å.","The asymmetric unit contains two mature insulin molecules (A/B and C/D) and zinc ions. The signal peptide and C-peptide are absent. Crystal packing differs from the circulating state.",["pdb","paper"],["zinc","T6"],["1MSO","12595704"]),
-  record("signal","Insulin signalling","Pathway","Insulin binding starts a signalling cascade in target cells.","In skeletal muscle and adipose tissue this branch promotes GLUT4 delivery to the cell surface. In liver, insulin regulates glucose production and storage through other mechanisms.",["insulin","receptor","lipid","traffic","tissues"],["signaling","muscle","adipose"],["R-HSA-74752"]),
+  record("signal","Insulin signalling","Pathway","Insulin binding starts a signalling cascade in target cells.","In skeletal muscle and adipose tissue this branch promotes GLUT4 delivery to the cell surface. In liver, insulin regulates glucose production and storage through other mechanisms.",["insulin","receptor","lipid","traffic","tissues","muscleIRS","muscleGLUT","variableAKT"],["signaling","muscle","adipose"],["R-HSA-74752"]),
   ...proteins.flatMap(p=>[
     record(p.id,p.label,"Protein",p.name,p.detail,[p.accession,p.gene],[p.symbol,p.name,...(p.id==="tbc1d4"?["AS160"]:[])],[p.accession]),
     record("gene-"+p.id,p.symbol,"Gene","Human protein-coding gene for "+p.name+".","Encoded protein function: "+p.detail,[p.gene,p.accession],[p.name],[p.gene])
   ]),
   record("pi3k","PI3K","Protein complex","Class IA phosphoinositide 3-kinase.","The example here pairs the regulatory p85α and catalytic p110α subunits. Other pairings exist.",["P27986","P42336","lipid"],["phosphoinositide 3-kinase"]),
   record("pip3","PIP₃","Compound","Phosphatidylinositol 3,4,5-trisphosphate.","This short-lived lipid helps recruit AKT and PDK1 to the inner face of the plasma membrane.",["lipid"],["PIP3","phosphatidylinositol trisphosphate"]),
-  record("diabetes","Type 2 diabetes","Disease","Blood glucose rises when insulin secretion cannot meet the body’s needs.","Insulin resistance reduces the response of target tissues. Beta-cell dysfunction limits compensatory insulin secretion. Their relative contributions vary between people.",["disease","review"],["T2D","T2DM","insulin resistance"])
+  record("diabetes","Type 2 diabetes","Disease","Blood glucose rises when insulin secretion cannot meet the body’s needs.","Insulin resistance reduces the response of target tissues. Beta-cell dysfunction limits compensatory insulin secretion. Their relative contributions vary between people.",["disease","review","muscleIRS","muscleGLUT","variableAKT"],["T2D","T2DM","insulin resistance"])
 ];
 export const byId = new Map(records.map(item=>[item.id,item]));
 const relationship = z.object({

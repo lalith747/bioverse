@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type ReactNode} from "react";
+import {createContext,useEffect,useRef,useState,type ReactNode} from "react";
 import route from "../data/journey.json";
 import {byId} from "../data/atlas";
 
@@ -17,6 +17,7 @@ export function Trail({id,parent}:{id:string;parent?:string}){
   return <div className="trail">{entries.map(s=><a key={s.id} href={"#"+s.id} ref={id===s.id?active:null} aria-current={id===s.id?"page":undefined}>{s.title}</a>)}</div>;
 }
 
+export const MotionOff=createContext(false);
 export function Journey({id,blocked,children}:{id:string;blocked:boolean;children:ReactNode}){
   const root=useRef<HTMLDivElement>(null);
   const [tour,setTour]=useState(false);
@@ -97,7 +98,7 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
       if(ratio>1.28||ratio<.76){dist=0;step(ratio>1?1:-1)}
     }
     function key(e:KeyboardEvent){
-      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||document.querySelector("dialog[open]")||(e.target as HTMLElement).closest("textarea,select,input,[contenteditable],.graph"))return;
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||document.querySelector("dialog[open]")||(e.target as HTMLElement).closest("textarea,select,input,[contenteditable],.graph,.cascade"))return;
       if(e.key==="Escape"){setPlay(false);setTour(false);setHint(false)}
       if(e.code==="Space"&&tour&&!end&&!(e.target as HTMLElement).closest("button,a,summary")){e.preventDefault();setPlay(v=>!v)}
       if(!stop)return;
@@ -143,7 +144,7 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
       {levels.map((s,n)=><a key={s.id} aria-label={s.level} href={"#"+s.id} aria-current={level===s.level?"step":undefined} onClick={()=>{setPlay(false);setTour(false)}} title={s.level+" · "+s.unit}>
         <span>0{n+1}</span><strong>{s.level}</strong></a>)}
     </div>
-    {children}
+    <MotionOff.Provider value={still}>{children}</MotionOff.Provider>
   </div>
 }
 
