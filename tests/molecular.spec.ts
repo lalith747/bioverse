@@ -10,6 +10,11 @@ for(const width of [1440,390]){
     const frame=page.frameLocator('iframe[title="Receptor comparison"]');
     await expect(frame.locator("#info")).toContainText("RMSD 3.02",{timeout:25000});
     await expect(frame.locator("#tags span:visible")).toHaveCount(6);
+    expect(await page.locator("main").evaluate(el=>{
+      const viewer=el.querySelector("iframe")!,footer=el.querySelector("footer")!;
+      el.scrollTop=el.scrollHeight;
+      return footer.getBoundingClientRect().top>=viewer.getBoundingClientRect().bottom;
+    })).toBe(true);
     const marker=()=>frame.locator("#tags span:visible").first().getAttribute("style");
     const initial=await marker();
     await frame.locator("canvas").press("ArrowRight");

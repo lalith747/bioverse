@@ -140,8 +140,9 @@ function Workbench({id,code}:{id:string,code:string}){
     <div className="bench-tabs">
       <button aria-pressed={!compare} onClick={()=>setCompare(false)}>{code} · Atomic view</button>
       <button aria-pressed={compare} onClick={()=>setCompare(true)}>Compare 1IRK ↔ 1IR3</button>
+      <a href={compare?"/compare.html":"/viewer.html?id="+id} target="_blank" rel="noreferrer">Full view ↗</a>
     </div>
-    {compare?<iframe title="Receptor comparison" src="/compare.html"/>:
+    {compare?<><small>Insulin receptor kinase · Matched experimental backbones · 1IRK 2.10 Å / 1IR3 1.90 Å</small><iframe title="Receptor comparison" src="/compare.html"/></>:
     <iframe title={"Interactive "+code+" structure"} src={id==="1mso"?"/viewer.html":"/viewer.html?id="+id}/>}
   </>
 }

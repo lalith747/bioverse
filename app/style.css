@@ -238,3 +238,11 @@ dialog select,.research input:not([type=checkbox]),textarea{border:1px solid #94
 .prediction{margin-block:14px}
 .prediction iframe,.molecule iframe{width:100%;min-height:560px}
 @media(max-width:650px){.prediction iframe,.molecule iframe{min-height:635px}}
+
+/* A flex column may shrink the record below its iframe and cover the legend. */
+.journey main:has(.molecule,.prediction) footer{position:static;flex-shrink:0}
+.journey main .molecule,.journey main article:has(.prediction){flex:0 0 auto;min-height:max-content}
+.journey main .molecule iframe{flex:none;height:clamp(570px,64dvh,860px)}
+.bench-tabs a{align-self:center;padding:8px;font-size:12px}
+@media(max-width:650px){.bench-tabs{flex-wrap:wrap}.bench-tabs a{text-align:center;flex-basis:100%;padding:3px}}
+.molecule:has(iframe[src="/compare.html"]) .structure-meta{display:none}
