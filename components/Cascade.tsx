@@ -83,9 +83,9 @@ export default function Cascade({comparison=false,onReaction}:{comparison?:boole
     {show&&<Spotlight key={index} index={index}/>}
     {pair&&<div className="case-note">
       <strong>Possible differences in type 2 diabetes</strong>
-      <p>① <a href={sources.muscleIRS[1]} target="_blank" rel="noreferrer">IRS1 and PI3K signalling ↗</a> · ② <a href={sources.muscleGLUT[1]} target="_blank" rel="noreferrer">GLUT4 delivery ↗</a></p>
+      <p>[1] <a href={sources.muscleIRS[1]} target="_blank" rel="noreferrer">IRS1 and PI3K signalling ↗</a> · [2] <a href={sources.muscleGLUT[1]} target="_blank" rel="noreferrer">GLUT4 delivery ↗</a></p>
       <p>The same insulin input is shown on both sides. Defects vary and <a href={sources.variableAKT[1]} target="_blank" rel="noreferrer">AKT activity may be preserved ↗</a>. Icon counts and timing are illustrative. Insulin resistance can precede diabetes.</p>
     </div>}
-    <small>Gold marks the current step or its cargo · P = phosphate · Purple = GLUT4 · Hexagons = glucose{still?" · Motion off, static steps":""}</small>
+    <small>Gold marks the current step or its cargo · P = phosphate · Paired bars = GLUT4 · Hexagons = glucose{still?" · Motion off, static steps":""}</small>
   </section>
 }

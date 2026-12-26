@@ -20,10 +20,10 @@ export const stages=[
 export const differences=[
   "Both cells receive the same insulin stimulus.",
   "Receptor activation is shown intact in this example.",
-  "① Less IRS1 phosphorylation can reduce docking sites.",
-  "① Weaker PI3K activity can limit PIP₃ production.",
+  "[1] Less IRS1 phosphorylation can reduce docking sites.",
+  "[1] Weaker PI3K activity can limit PIP₃ production.",
   "AKT activation can be preserved even when PI3K activity falls.",
   "Signalling and vesicle traffic can be affected independently.",
-  "② Less vesicle fusion leaves fewer GLUT4 transporters at the surface.",
+  "[2] Less vesicle fusion leaves fewer GLUT4 transporters at the surface.",
   "With fewer surface transporters, less glucose enters in response to insulin."
 ];
