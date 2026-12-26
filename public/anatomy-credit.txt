@@ -1,0 +1,6 @@
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+https://creativecommons.org/licenses/by/4.0/
+Obj data from https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc
+Modified by BioVerse: cropped skin, transformed coordinates, quantized and compressed indexed triangles. Colors, tissue overlays, markers and region labels are interpretive.
+Three.js r180 MIT license: /anatomy/LICENSE
