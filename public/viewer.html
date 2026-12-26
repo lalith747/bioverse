@@ -50,7 +50,7 @@ const chain=select("chain"), residue=select("residue"), ligand=select("ligand"),
 const output=document.querySelector("output");
 const colour=select("colour");
 colour.add(predicted?new Option("pLDDT confidence","plddt-confidence"):new Option("B-factor (Å²)","uncertainty"));
-if(predicted)colour.value="plddt-confidence";
+if(predicted){colour.value="plddt-confidence";output.textContent="Predicted · "+id;select("ligand").parentElement.hidden=true;select("ligand").parentElement.style.display="none"}
 const fieldset=document.querySelector("fieldset");
 
 // OrderedSet indices are offsets into the unit, not global atom identifiers.
@@ -213,6 +213,7 @@ async function render(){
   plugin.behaviors.interaction.click.subscribe(({current:{loci}})=>{
     if(loci.kind!=="element-loci"||!loci.elements.length)return;
     const {unit,indices}=loci.elements[0];
+    // Mol* packs contiguous OrderedSet ranges as two Int32s in a double.
     const offset=typeof indices==="number"?new Int32Array(new Float64Array([indices]).buffer)[0]:indices[0];
     const g=[...chains.values()].flat().find(g=>g.unit.id===unit.id&&g.indices.some(i=>g.unit.elements[i]===unit.elements[offset]));
     if(g){
@@ -232,7 +233,7 @@ async function render(){
     ligand.value="";
     fillResidues();
     const groups=chains.get(chain.value)||[];
-    focus(groups,groups.length?"Chain "+chain.value+" · "+groups.length+" resolved residues":"All chains · Author numbering");
+    focus(groups,groups.length?"Chain "+chain.value+" · "+groups.length+" resolved residues":predicted?"Predicted · "+id:"All chains · Author numbering");
   }
   function selectResidue(){
     if(!residue.value)return selectChain();

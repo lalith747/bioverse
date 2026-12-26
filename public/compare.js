@@ -25,7 +25,8 @@ function trace(){
     const ball=new T.Mesh(new T.SphereGeometry(1.15,18,12),new T.MeshStandardMaterial({color:0xffdb60,emissive:0x7a4205}));
     scene.add(ball);
     const label=document.createElement("span");label.textContent=n;$("tags").append(label);
-    return {n,ball,label};
+    const line=document.createElement("i");$("tags").prepend(line);
+    return {n,ball,label,line};
   });
   function update(t){
     const p=rows.map(r=>r.a.clone().lerp(r.b,t));
@@ -55,14 +56,17 @@ function draw(){
       renderer.setScissor(x,0,w,height);renderer.setScissorTest(true);
       renderer.render(model.scene,camera);renderer.setScissorTest(false);
     }
-    for(const {ball,label} of model.marks){
+    for(const {ball,label,line} of model.marks){
       const p=ball.position.clone().project(camera);
       let u=x+(p.x+1)*w/2,y=(1-p.y)*height/2-6;
-      label.hidden=!visible||Math.abs(p.x)>1||Math.abs(p.y)>1||Math.abs(p.z)>1;
+      line.hidden=label.hidden=!visible||Math.abs(p.x)>1||Math.abs(p.y)>1||Math.abs(p.z)>1;
       if(label.hidden)continue;
-      u=Math.min(x+w-20,Math.max(x+20,u));
+      const fromX=u,fromY=y+6;
+      u=Math.min(x+w-20,Math.max(x+20,u+(p.x>0?-23:23)));
       while(labels.some(([a,b])=>Math.abs(a-u)<38&&Math.abs(b-y)<18))y-=18;
+      if(y<23)y=fromY+26;
       labels.push([u,y]);
+      line.style.cssText="left:"+fromX+"px;top:"+fromY+"px;width:"+Math.hypot(u-fromX,y-7-fromY)+"px;transform:rotate("+Math.atan2(y-7-fromY,u-fromX)+"rad)";
       label.style.left=u+"px";label.style.top=y+"px";
     }
   }
@@ -94,7 +98,7 @@ $("play").onclick=()=>{
   const initial=+$("scrub").value%100,start=performance.now();
   playing=true;$("play").textContent="Pause";
   function step(now){
-    const t=Math.min(100,initial+Math.floor((now-start)/60));
+    const t=Math.min(100,initial+Math.max(0,Math.floor((now-start)/60)));
     if(t!==+$("scrub").value)scrub(t);
     if(t>=100)stop();else frame=requestAnimationFrame(step);
   }

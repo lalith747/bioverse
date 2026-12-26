@@ -1,5 +1,11 @@
 # BioVerse | 24 December 2026
 
+## Phase 3 · 26 December 2026
+
+Open [1IRK](https://bioverse-inky.vercel.app/#1irk) and choose Compare. Pair, overlay and morph share one camera. The superposition is specific to 1IRK / 1IR3. [Methods and reuse](SCIENCE.md#phase-3). Atomic inspection, PNG export and Cα measurements remain in Mol*. Protein records offer 11 AlphaFold predictions on demand.
+
+Vercel Chromium checks of the first release verified matched views, a pointer pick on A Lys1182, Cα PTR1158–PTR1162 at 8.23 Å in 1IR3, and the rendered P01308 prediction. See Actions on the release revision for full outcomes. Physical-device testing and independent scientific review remain open. Phase 4 awaits approval.
+
 ## Phase 2 · 26 December 2026
 
 [Human torso](https://bioverse-inky.vercel.app/?view=3d#body) · [Pancreas](https://bioverse-inky.vercel.app/?view=3d#pancreas) · [Beta cell](https://bioverse-inky.vercel.app/?view=3d#beta)

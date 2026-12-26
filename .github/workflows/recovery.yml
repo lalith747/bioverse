@@ -31,14 +31,14 @@ jobs:
           curl -fsSL --retry 3 https://bioverse-inky.vercel.app/assets/human-islet.jpg -o recovery/source/public/assets/human-islet.jpg
           echo 'c884d920493b4fffb58361717d1fd85fb3913b34d7f950429147877c9c7e8d51  recovery/source/public/assets/human-islet.jpg' | sha256sum --check
           (cd recovery/source && node scripts/structures.mjs && node scripts/plates.mjs)
-          (cd recovery/source && npm ci --ignore-scripts --no-audit --no-fund && node scripts/anatomy.mjs && mv node_modules ../../build-dependencies)
+          (cd recovery/source && npm ci --ignore-scripts --no-audit --no-fund && node scripts/anatomy.mjs && node scripts/kinase.mjs && node scripts/predictions.mjs && mv node_modules ../../build-dependencies)
           git rev-parse HEAD > recovery/REVISION
           cd recovery
           find source bioverse.bundle REVISION -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum --check SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: BioVerse-Phase-2
+          name: BioVerse-Phase-3
           path: recovery/
           include-hidden-files: true
           retention-days: 30
@@ -47,8 +47,8 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install chromium --only-shell
           for attempt in {1..30}; do
-            if curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx 'phase2b'; then break; fi
+            if curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx 'phase3a'; then break; fi
             sleep 5
           done
-          curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx 'phase2b'
+          curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx 'phase3a'
           ATLAS_URL=https://bioverse-inky.vercel.app/ npx playwright test --config playwright.config.ts --workers=1 --reporter=list
