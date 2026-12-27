@@ -72,25 +72,10 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
   useEffect(()=>{
     const el=root.current!;
     if(blocked){setPlay(false);return}
-    let delta=0,prev=0,dist=0;
-    function wheel(e:WheelEvent){
-      const target=e.target as HTMLElement;
-      if(!stop||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||target.closest("select,input,textarea,.graph,iframe"))return;
-      const main=target.closest("main");
-      if(main?.querySelector(".spatial"))return;
-      const frame=target.closest(".frame");
-      const d=Math.sign(e.deltaY);
-      if(frame&&frame.scrollHeight>frame.clientHeight+2)return;
-      if(main&&(d>0?main.scrollTop+main.clientHeight<main.scrollHeight-2:main.scrollTop>1))return;
-      if(!route[i+d])return;
-      e.preventDefault();
-      const now=performance.now();
-      if(now-prev>200||Math.sign(delta)!==d)delta=0;
-      prev=now;delta+=e.deltaY*(e.deltaMode?32:1);
-      if(Math.abs(delta)>=75&&now>lock.current){lock.current=now+800;delta=0;step(d)}
-    }
+    // Wheel and trackpad momentum must never navigate, even at a scroll boundary.
+    let dist=0;
     const gap=(e:TouchEvent)=>Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);
-    function start(e:TouchEvent){dist=e.touches.length===2&&(e.target as Element).closest(".ruler,.micro,.frame")?gap(e):0}
+    function start(e:TouchEvent){dist=e.touches.length===2?gap(e):0}
     function move(e:TouchEvent){
       if(!stop||!dist||e.touches.length!==2)return;
       const ratio=gap(e)/dist;
@@ -105,25 +90,16 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
       const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
       if(d&&route[i+d]&&!(e.target as HTMLElement).closest(".frame")){e.preventDefault();step(d)}
     }
-    const surface=el.querySelector(".ruler")!;
-    const surfaces=[surface,el.querySelector("main")];
-    el.addEventListener("wheel",wheel,{passive:false});
-    for(const node of surfaces){
-      if(!(node instanceof HTMLElement))continue;
-      node.addEventListener("touchstart",start,{passive:true});
-      node.addEventListener("touchmove",move,{passive:false});
-    }
+    const ruler=el.querySelector<HTMLElement>(".ruler")!;
+    ruler.addEventListener("touchstart",start,{passive:true});
+    ruler.addEventListener("touchmove",move,{passive:false});
     window.addEventListener("keydown",key);
     return ()=>{
-      el.removeEventListener("wheel",wheel);
-      for(const node of surfaces){
-        if(!(node instanceof HTMLElement))continue;
-        node.removeEventListener("touchstart",start);node.removeEventListener("touchmove",move);
-      }
+      ruler.removeEventListener("touchstart",start);
+      ruler.removeEventListener("touchmove",move);
       window.removeEventListener("keydown",key);
     };
   },[i,id,tour,blocked,end,stop]);
-  const lock=useRef(0);
   return <div className="journey" ref={root}>
     <div className="flight">
       <div className="flightbar">
@@ -138,7 +114,7 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
         <span className="units" title="Reference unit only, not a calibrated measurement">{level||"Context"} {stop&&<b>{stop.unit}</b>}</span>
       </div>
       {tour&&stop&&<div role="status" className="caption">{stop.caption}</div>}
-      {hint&&<div className="caption">Scroll over the ruler, pinch it or use left and right arrow keys to change stops. Space pauses the tour. Esc exits. Units indicate scale only. Gene and protein views are conceptual links, not nested images.</div>}
+      {hint&&<div className="caption">Select a numbered level, pinch the ruler or use the left and right arrow keys to change stops. Space pauses the tour. Esc exits. Units indicate scale only. Gene and protein views are conceptual links, not nested images.</div>}
     </div>
     <div className="ruler" role="navigation" aria-label="Scale ruler">
       {levels.map((s,n)=><a key={s.id} aria-label={s.level} href={"#"+s.id} aria-current={level===s.level?"step":undefined} onClick={()=>{setPlay(false);setTour(false)}} title={s.level+" · "+s.unit}>

@@ -22,6 +22,9 @@ for(const width of [390,1440]){
     await expect(page.locator(".micro .frame img")).toBeVisible();
     await ruler.hover();
     await page.mouse.wheel(0,140);
+    await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    await expect(page.locator("h1")).toHaveText("Insulin granule");
+    await ruler.getByLabel("Gene",{exact:true}).click();
     await expect(page.locator("h1")).toHaveText("INS");
     await page.getByRole("button",{name:"Guided tour"}).click();
     await expect(page.locator(".caption")).toHaveText(stops[0].caption);
@@ -61,3 +64,25 @@ test("Automatic tour, pinch, reduced motion and search isolation",async({page})=
   await page.keyboard.press("ArrowDown");
   await expect(page).toHaveURL(base+"#tissue");
 });
+
+for(const width of [390,1104]){
+  test("Scroll through the whole body without changing levels "+width,async({page})=>{
+    await page.setViewportSize({width,height:530});
+    await page.goto(base+"#body");
+    const main=page.locator("main");
+    await expect(main.locator("h1")).toHaveText("Human body");
+    await expect(main.locator("figure")).toBeVisible();
+    await main.hover({position:{x:5,y:70}});
+    await page.mouse.wheel(0,2200);
+    await expect.poll(()=>main.evaluate(m=>m.scrollTop>0 && m.scrollHeight-m.scrollTop-m.clientHeight<2)).toBe(true);
+    for(const deltaY of [240,160,80,30]){
+      await page.mouse.wheel(0,deltaY);
+    }
+    await expect(main.locator("footer")).toBeInViewport();
+    await expect(page).toHaveURL(base+"#body");
+    await page.mouse.wheel(0,-2200);
+    await expect.poll(()=>main.evaluate(m=>m.scrollTop)).toBe(0);
+    await expect(main.locator("h1")).toBeInViewport();
+    await expect(page).toHaveURL(base+"#body");
+  });
+}
