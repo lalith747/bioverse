@@ -58,6 +58,7 @@ export default function Pathway({selection,setSelection,tissue,setTissue}:{
   },[graph,selection]);
   const source=sources[edge.source];
   return <div className="pathway">
+    <div className="record-links"><a href="/network?map=pathway">Interactive pathway map ↗</a><a href="/network?path=1&focus=pancreas&to=glut4">Pancreas to GLUT4 ↗</a></div>
     <Cascade onReaction={setSelection}/>
     <h2>Explore individual reactions</h2>
     <div className="switches">

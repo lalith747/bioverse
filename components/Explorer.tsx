@@ -319,6 +319,7 @@ export default function Explorer({sequence}:{sequence:string}){
       {panel&&<button className="shade mobile" tabIndex={-1} aria-label="Close panel" onClick={()=>setPanel("")}/>}
       <nav id="atlas-tree" aria-label="Biological navigation" className={(left?"":"collapsed ")+(panel==="tree"?"open":"")}>
         <button className="mobile close" onClick={()=>setPanel("")}>Close ×</button>
+        <section className="map-links"><h3>Explore connections</h3><a href={"/network?focus="+id}>Knowledge graph</a><a href="/network?map=pathway">Pathway map</a></section>
         {groups.map(([group,...ids])=><section key={group}><h3>{group}</h3>{ids.map(key=>
           <a key={key} aria-current={id===key?"page":undefined} onClick={()=>setPanel("")} href={"#"+key}>{label(key)}</a>)}</section>)}
       </nav>
@@ -342,7 +343,7 @@ export default function Explorer({sequence}:{sequence:string}){
           {item.refs.map(key=><a className="source" key={key} href={sources[key][1]} target="_blank" rel="noreferrer">{sources[key][0]} ↗<small>{sources[key][2]}</small></a>)}
           <small>Atlas reviewed 24 Dec 2026</small>
         </section>
-        <section><h3>Connections</h3>{related.map(edge=>{
+        <section><h3>Connections</h3><a className="source" href={"/network?focus="+id}>Explore in graph →</a>{related.map(edge=>{
           const target=edge.from===id?edge.to:edge.from;
           return <details key={target}><summary>{label(target)}</summary>
             <p>{edge.context}</p><a href={"#"+target}>Explore {label(target)} →</a>
