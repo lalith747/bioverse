@@ -31,8 +31,8 @@ export function AtlasBar({open,menu,research,find}:{open:boolean;menu:()=>void;r
       <Icon name="search"/><span>Search atlas</span><kbd aria-hidden="true">Ctrl / ⌘ K</kbd>
     </button>
     <div className="research-actions">
-      <button aria-haspopup="dialog" onClick={()=>research("papers")}><Icon name="papers"/><span>Literature</span></button>
-      <button aria-haspopup="dialog" onClick={()=>research("saved")}><Icon name="saved"/><span>Collections</span></button>
+      <button aria-haspopup="dialog" onClick={()=>research("papers")}><Icon name="papers"/>Literature</button>
+      <button aria-haspopup="dialog" onClick={()=>research("saved")}><Icon name="saved"/>Collections</button>
     </div>
   </header>
 }

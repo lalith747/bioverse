@@ -12,15 +12,15 @@ for(const width of [390,1440]){
     await expect(player).toHaveAttribute("data-step","1",{timeout:15000});
     await expect(player.locator("iframe")).toHaveCount(0);
     await player.getByText("Healthy vs Insulin resistant").click();
-    await expect(player.locator("svg:visible")).toHaveCount(2);
+    await expect(player.locator("svg:not(a svg):visible")).toHaveCount(2);
     await player.getByLabel("Cascade speed").selectOption("2");
     await run.click();
     await expect(player).toHaveAttribute("data-step","2",{timeout:8000});
     await run.click();
     await expect(run).toHaveText("Play");
-    const snapshot=await player.locator("svg:visible").first().innerHTML();
+    const snapshot=await player.locator("svg:not(a svg):visible").first().innerHTML();
     await page.waitForTimeout(350);
-    expect(await player.locator("svg:visible").first().innerHTML()).toEqual(snapshot);
+    expect(await player.locator("svg:not(a svg):visible").first().innerHTML()).toEqual(snapshot);
     await player.getByLabel("Next step",{exact:true}).click();
     await expect(player).toHaveAttribute("data-step","3");
     await player.getByLabel("Previous step",{exact:true}).click();

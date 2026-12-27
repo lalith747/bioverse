@@ -276,9 +276,10 @@ export default function Explorer({sequence}:{sequence:string}){
     return ()=>{window.removeEventListener("hashchange",update);window.removeEventListener("keydown",keyboard)};
   },[]);
   useEffect(()=>{
+    if(!resolved)return;
     document.title=byId.get(id)!.name+" · BioVerse";
     if(location.hash)document.querySelector<HTMLElement>("main h1")?.focus({preventScroll:true});
-  },[id]);
+  },[id,resolved]);
   useEffect(()=>{
     if(!panel)return;
     const sheet=document.querySelector<HTMLElement>(".open");
