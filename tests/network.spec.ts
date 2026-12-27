@@ -27,14 +27,14 @@ for(const width of [390,1440]){
     const permalink=await result.locator("a").first().getAttribute("href");
     await page.goto(new URL(permalink!,base).href);
     await expect(result.getByRole("status")).toContainText("13 links");
-    await page.getByLabel("Route",{exact:true}).selectOption("directed");
+    await page.getByRole("combobox",{name:"Route",exact:true}).selectOption("directed");
     await go.click();
     await expect(result.getByRole("status")).toContainText("No route");
-    await page.getByLabel("Route",{exact:true}).selectOption("shortest");
+    await page.getByRole("combobox",{name:"Route",exact:true}).selectOption("shortest");
     await go.click();
     await expect(result.locator("li")).toHaveCount(7);
     await page.getByLabel("Swap endpoints").click();
-    await expect(page.getByLabel("From",{exact:true})).toHaveValue("glut4");
+    await expect(page.getByRole("combobox",{name:"From",exact:true})).toHaveValue("glut4");
     await page.locator(".net-filter select").selectOption("Protein");
     await page.getByLabel("Find a record").fill("P06213");
     await page.locator(".net-hits button").first().click();
@@ -56,7 +56,7 @@ for(const width of [390,1440]){
     await expect(page.getByLabel("Fit map")).toHaveText("200%");
     await page.getByLabel("Fit map").click();
     for(const [i,e] of pathway.entries()){
-      await page.getByLabel("Inspect a reaction").selectOption(String(i));
+      await page.getByRole("combobox",{name:"Inspect a reaction"}).selectOption(String(i));
       await expect(page.locator(".net-fact p")).toHaveText(e.context);
       await expect(page.locator(".net-fact a")).toHaveAttribute("href",/^https:/);
     }

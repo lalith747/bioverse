@@ -71,7 +71,7 @@ export default function Network(){
         </div>
         {!map&&<form className="net-path" onSubmit={e=>{e.preventDefault();show(true);inspect(null);select(from);narrow(false);aim({id:from,zoom:false})}}>
           <label>From<select value={from} onChange={e=>{start(e.target.value);show(false)}}>{fields}</select></label>
-          <button type="button" aria-label="Swap endpoints" onClick={()=>{start(to);finish(from);show(false)}}>⇄</button>
+          <button type="button" aria-label="Swap endpoints" onClick={()=>{start(to);finish(from);show(false)}}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 6h16l-4-4M18 14H2l4 4"/></svg></button>
           <label>To<select value={to} onChange={e=>{finish(e.target.value);show(false)}}>{fields}</select></label>
           <label>Route<select value={mode} onChange={e=>{method(e.target.value as Mode);show(false)}}>
             <option value="guided">Biological steps</option><option value="shortest">Fewest links</option><option value="directed">Arrows only</option>
