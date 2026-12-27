@@ -344,7 +344,7 @@ export default function Explorer({sequence}:{sequence:string}){
         <h3>Overview</h3><h2>{item.name}</h2><p>{item.summary}</p><p>{item.detail}</p>
         <section><h3>Evidence & sources</h3>
           {item.refs.map(key=><a className="source" key={key} href={sources[key][1]} target="_blank" rel="noreferrer">{sources[key][0]} ↗<small>{sources[key][2]}</small></a>)}
-          <small>Atlas reviewed 24 Dec 2026</small>
+          <small>{["muscle","fibre","liver","hepatocyte","adipose","adipocyte"].includes(id)?"Sources checked 27 Dec 2026":"Atlas reviewed 24 Dec 2026"}</small>
         </section>
         <section><h3>Connections</h3><a className="source" href={"/network?focus="+id}>Explore in graph →</a>{related.map(edge=>{
           const target=edge.from===id?edge.to:edge.from;

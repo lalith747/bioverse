@@ -134,4 +134,5 @@ function restore(){
 $("reset").onclick=restore;resize();restore();ready=true;$("loading").hidden=true;document.body.dataset.ready="true";
 const requested=new URLSearchParams(location.search).get("focus");
 if(body&&items.has(requested))focus(requested);
+if(target)$("hint").textContent=id==="adipocyte"?"Blue · glucose    /    Coral · lipid release":"Blue · glucose    /    Gold · glycogen";
 if(target&&window.parent!==window)parent.postMessage("bioverse-ready",location.origin);

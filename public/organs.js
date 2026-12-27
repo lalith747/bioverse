@@ -51,13 +51,27 @@ export async function build({T,v,mat,register,add,tool,rnd,body,items}){
   fat.renderOrder=4;
   const opacity=tool("Skin opacity",16,a=>skin.material.opacity=a/100);
   const ribs=tool("Skeleton",true,on=>meshes.bone.forEach(m=>m.visible=on));
+  let current="";
+  const isolate=tool("Isolate selection",true,()=>visibility());
+  function visibility(){
+    const solo=isolate.checked&&current;
+    for(const [key,group] of Object.entries(meshes))for(const obj of group)
+      obj.visible=solo?current===key:key!=="bone"||ribs.checked;
+    fat.visible=!solo||current==="fat";
+    opacity.disabled=ribs.disabled=Boolean(solo);
+    pancreas.material.transparent=!!current&&current!=="pancreas";
+    pancreas.material.opacity=pancreas.material.transparent?.15:1;
+    pancreas.material.depthWrite=!pancreas.material.transparent;
+    pancreas.material.needsUpdate=true;
+  }
   for(const [key,item] of items)item.action=()=>{
-   liver.material.opacity=key==="pancreas"?.1:.72;
+   current=key;isolate.disabled=false;visibility();
+   liver.material.opacity=key==="liver"?.99:key==="pancreas"?.1:.48;
    muscle.material.opacity=key==="muscle"?.94:.46;
    fat.material.opacity=key==="fat"?.95:.63;
    if(key==="pancreas")item.direction=v(.03,-.25,1);
   };
-  return ()=>{fat.material.opacity=.78;skin.material.opacity=.16;opacity.value=16;ribs.checked=true;ribs.oninput();liver.material.opacity=.63;muscle.material.opacity=.58};
+  return ()=>{current="";isolate.checked=false;isolate.disabled=true;visibility();fat.material.opacity=.78;skin.material.opacity=.16;opacity.value=16;ribs.checked=true;ribs.oninput();liver.material.opacity=.63;muscle.material.opacity=.58};
  }
  const partitions=[
   ["head","Head","#f2a777","The broad head lies within the curve of the duodenum.",v(-32,-17,4),97],

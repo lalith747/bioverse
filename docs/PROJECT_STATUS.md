@@ -1,5 +1,13 @@
 # BioVerse | 24 December 2026
 
+## Phase 6 · 27 December 2026
+
+[Muscle fibre](https://bioverse-inky.vercel.app/#fibre) · [Hepatocyte](https://bioverse-inky.vercel.app/#hepatocyte) · [White adipocyte](https://bioverse-inky.vercel.app/#adipocyte)
+
+Each target has a body location, a 3D teaching cutaway, basal and stimulated states, a scrubber, a comparison and references. The tissue links maintain the current scale and open the new cell at baseline. The torso selection can be isolated. All six records are in search and the graph. The pre-existing muscle cascade and core pancreas journey remain separate.
+
+Cloud Chromium confirmed all three cellular endpoints, a stable surface transporter count for liver and increased surface GLUT4 for muscle and fat. The release tests cover desktop and phone widths, organ selection, animation, reduced motion and no-WebGL descriptions. See Actions on this revision for outcomes. These are qualitative diagrams, pending independent scientific and physical-device review. Phase 7 awaits approval.
+
 ## Phase 5 · 27 December 2026
 
 [Knowledge graph](https://bioverse-inky.vercel.app/network) · [Pathway map](https://bioverse-inky.vercel.app/network?map=pathway) · [Pancreas to GLUT4](https://bioverse-inky.vercel.app/network?path=1&focus=pancreas&to=glut4)

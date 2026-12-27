@@ -191,13 +191,13 @@ export function build({id,T,v,register,mat,add,rnd,draw}){
      for(const {bar,offset} of pair)bar.position.copy(pos).add(offset).addScaledVector(d,.23*(1-u));
    });
    particles.forEach(({hex,p,d},i)=>{
-     const s=liver?.48+(i===0?.18:(1-traffic)*1.12):1.15-flux*1.9;
+     const s=liver?.5+(i===0?.18:.96*traffic):1.15-flux*1.9;
      hex.position.copy(p).addScaledVector(d,s).add(v(0,0,muscle?flux*1.38:flux*(liver?0:1.85)));
      if(liver&&i>0)hex.scale.setScalar(Math.max(.0001,1-traffic));
    });
    for(const g of stores)g.scale.setScalar(.46+.6*clamp((t-.3)/.7));
    released.forEach(({o,p,d},i)=>{
-     o.position.copy(p).addScaledVector(d,.3+(1-traffic)*(.68+.13*i));
+     o.position.copy(p).addScaledVector(d,.4+(i===2?.17:traffic*(.68+.13*i)));
      o.scale.setScalar(i===2?.16:.16*Math.max(.0001,1-traffic));
    });
    document.body.dataset.progress=String(value);
