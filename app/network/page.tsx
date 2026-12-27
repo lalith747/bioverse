@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {byId,edges,pathway,records,sources,search} from "../../data/atlas";
-import {colours,findPath,layout,modelFor,nameOf,nodeTypes,pathwayIds,pathwayPositions,relation,type Edge,type Mode} from "../../data/network";
+import {colours,findPath,layout,modelFor,nameOf,nodeTypes,pathwayIds,pathwayPositions,relation,short,type Edge,type Mode} from "../../data/network";
 import MapView from "./Map";
 import "./network.css";
 
@@ -48,6 +48,9 @@ export default function Network(){
   function choose(e:Edge){
     inspect(e);select(e.from);narrow(false);show(false);
   }
+  useEffect(()=>{
+    document.querySelector(".net-side")?.scrollTo(0,0);
+  },[result,edge]);
   const matches=search(query).filter(r=>!kind||r.type===kind);
   const fields=options.map(r=><option key={r.id} value={r.id}>{r.name} · {r.type}</option>);
   if(!ready)return <p role="status">Preparing the atlas…</p>;
@@ -75,9 +78,13 @@ export default function Network(){
           </select></label>
           <button className="net-main">Find a path</button>
         </form>}
+        {path&&<div className="net-route" aria-label="Path steps">{path.nodes.map((id,i)=>
+          <button key={id} aria-current={active===id?"step":undefined} onClick={()=>pick(id)}>{i+1} · {short(id)}</button>
+        )}</div>}
+        {result&&!path&&<strong>No route follows the selected direction.</strong>}
         <MapView pathway={map} positions={positions} links={links} active={active} focus={focus} route={path} chosen={edge} target={target}
           onNode={id=>{if(map)location.assign("/#"+id);else pick(id)}} onEdge={choose}/>
-        <div className="net-foot">{map?"Open a node for its record. Select an arrow for evidence. Dashed arrows show recruitment.":"Select a node to focus its neighbours. Drag to pan. Use the minimap to recenter."}</div>
+        <div className="net-foot">{map?"Open a node for its record. Select an arrow for evidence. Dashed arrows show recruitment.":path?"Select a numbered step to locate it. Arrows keep their original direction.":nameOf(active)+" · "+adjacent.length+" neighbours. Drag to pan or tap the minimap."}</div>
         {!map&&<details className="net-key"><summary>Record types · {nodeTypes.length}</summary>
           <div>{nodeTypes.map(type=><span key={type}><i style={{background:colours[type]}}/>{type}</span>)}</div>
         </details>}

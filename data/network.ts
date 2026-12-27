@@ -111,3 +111,9 @@ export function layout(){
   }
   return Object.fromEntries(nodes.map(n=>[n.id,{x:Math.round(n.x),y:Math.round(n.y)}]));
 }
+
+export const portraitPositions=Object.fromEntries(Object.entries({
+  insulin:[195,42],insr:[195,127],irs1:[96,212],irs2:[294,212],
+  pi3k:[195,297],pip3:[195,382],pdpk1:[195,467],
+  akt1:[96,552],akt:[294,552],tbc1d4:[195,637],glut4:[195,722]
+}).map(([id,[x,y]])=>[id,{x,y}]));

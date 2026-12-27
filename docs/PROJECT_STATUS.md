@@ -1,5 +1,13 @@
 # BioVerse | 24 December 2026
 
+## Phase 5 · 27 December 2026
+
+[Knowledge graph](https://bioverse-inky.vercel.app/network) · [Pathway map](https://bioverse-inky.vercel.app/network?map=pathway) · [Pancreas to GLUT4](https://bioverse-inky.vercel.app/network?path=1&focus=pancreas&to=glut4)
+
+The force-directed graph and reaction map share the atlas records and evidence. The sidebar and Connections panel open a focused graph. The cascade still has its embedded reaction inspector. The larger SVG supports pointer and keyboard pan, zoom, a minimap and record links. The graph offers search, type filtering, neighbour selection, 3D links and three route modes. The path link stores both endpoints and mode in the URL.
+
+First cloud preview verified the 13-link guided route. The release tests exercise route integrity, label collisions, graph selection, reaction citations, zoom and mobile navigation. See Actions for results. Independent scientific and physical device review are still outstanding. Phase 6 awaits approval.
+
 ## Phase 4 · 26 December 2026
 
 [Muscle cascade](https://bioverse-inky.vercel.app/#signal) starts paused. [Type 2 diabetes](https://bioverse-inky.vercel.app/#diabetes) opens the paired outcome with Replay. Full and compact diagrams share one clock. Compare, pause, pick a stage, change speed or inspect a molecule. The existing twelve-reaction graph and tissue controls follow the player.

@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type PointerEvent} from "react";
 import {byId} from "../../data/atlas";
-import {colours,nameOf,relation,short,type Edge,type Point,type Route} from "../../data/network";
+import {portraitPositions,colours,nameOf,relation,short,type Edge,type Point,type Route} from "../../data/network";
 
 type Props={
   pathway:boolean; positions:Record<string,Point>;links:Edge[];active:string;focus:boolean;
@@ -13,18 +13,22 @@ function segment(a:Point,b:Point){
   const unit=Math.max(1,Math.hypot(x,y));
   return {x1:a.x+x*t,y1:a.y+y*t,x2:b.x-x*(t+4/unit),y2:b.y-y*(t+4/unit)};
 }
-export default function MapView({pathway,positions,links,active,focus,route,chosen,onNode,onEdge,target}:Props){
-  const w=pathway?930:1340,h=pathway?715:855;
+export default function MapView({pathway,positions:original,links,active,focus,route,chosen,onNode,onEdge,target}:Props){
+  const [size,resize]=useState({w:930,h:715});
+  const portrait=pathway&&size.w<590;
+  const w=pathway?portrait?390:930:1340,h=pathway?portrait?765:715:855;
+  const positions=portrait?portraitPositions:original;
   const home={x:w/2,y:h/2,z:1};
   const [cam,set]=useState(home);
-  const [size,resize]=useState({w,h});
   const screen=useRef<SVGSVGElement>(null);
   const drag=useRef(new Map<number,Point>()),moved=useRef(false),travel=useRef(0);
   const scale=Math.min(size.w/w,size.h/h)*cam.z;
   const vw=size.w/scale,vh=size.h/scale;
   const x=cam.x-vw/2,y=cam.y-vh/2;
   function view(cx:number,cy:number,z=cam.z){
-    set({x:Math.max(0,Math.min(w,cx)),y:Math.max(0,Math.min(h,cy)),z:Math.min(6,Math.max(1,z))});
+    const level=Math.min(6,Math.max(1,z));
+    const px=Math.min(w/2,vw*cam.z/(2*level)),py=Math.min(h/2,vh*cam.z/(2*level));
+    set({x:Math.max(px,Math.min(w-px,cx)),y:Math.max(py,Math.min(h-py,cy)),z:level});
   }
   function zoom(factor:number,dx=0,dy=0){
     const z=Math.max(1,Math.min(6,cam.z*factor));
@@ -42,7 +46,14 @@ export default function MapView({pathway,positions,links,active,focus,route,chos
     const p=positions[target.id];
     if(p&&target.zoom)view(p.x,p.y,Math.max(1.65,Math.min(4,1/Math.min(size.w/w,size.h/h))));
     else set(home);
-  },[target]);
+  },[target,portrait]);
+  const small=!pathway&&size.w<610;
+  useEffect(()=>{
+    if(small){
+      const p=positions[active];
+      view(p.x,p.y,Math.min(4,1000/size.w));
+    }
+  },[small]);
   useEffect(()=>{
     const el=screen.current!;
     function wheel(e:WheelEvent){
@@ -74,7 +85,7 @@ export default function MapView({pathway,positions,links,active,focus,route,chos
   }
   const ids=Object.keys(positions);
   const shown=(e:Edge)=>route?route.links.includes(e):chosen?e===chosen:e.from===active||e.to===active;
-  return <div className="net-stage">
+  return <div className={pathway?"net-stage net-diagram":"net-stage"}>
     <svg ref={screen} className="net-svg" viewBox={[x,y,vw,vh].join(" ")} role="group" tabIndex={0}
       aria-label="Interactive diagram. Arrow keys pan, plus and minus zoom, zero fits the map."
       onKeyDown={e=>{
@@ -101,7 +112,7 @@ export default function MapView({pathway,positions,links,active,focus,route,chos
       onClickCapture={e=>{if(moved.current&&e.detail){e.preventDefault();e.stopPropagation()}}}>
       <defs>{["#8a9f9e","#007469","#bc5425"].map((color,i)=>
         <marker key={i} id={"tip"+i} markerWidth="10" markerHeight="10" refX="9" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill={color}/></marker>)}</defs>
-      {pathway&&<g fill="#496760" fontSize="14" letterSpacing="2" fontWeight="600">
+      {pathway&&!portrait&&<g fill="#496760" fontSize="14" letterSpacing="2" fontWeight="600">
         <text x="29" y="29">01 · BINDING</text><text x="262" y="75">02 · RECRUITMENT</text>
         <text x="71" y="552">03 · AKT ACTIVATION</text><text x="679" y="315">04 · TRAFFICKING</text>
       </g>}
@@ -109,7 +120,7 @@ export default function MapView({pathway,positions,links,active,focus,route,chos
         const match=shown(e),line=segment(positions[e.from],positions[e.to]);
         const ink=route||chosen?2:1;
         return <g key={e.from+":"+e.to} data-edge={e.from+"-"+e.to} data-lit={match}
-          opacity={match?1:route||focus?.22:.8} onClick={()=>onEdge(e)}>
+          opacity={match?1:(route||focus ? .22 : .8)} onClick={()=>onEdge(e)}>
           <title>{nameOf(e.from)+" "+relation(e)+" "+nameOf(e.to)}</title>
           <line {...line} stroke="transparent" strokeWidth="19"/>
           <line {...line} stroke={match?ink===2?"#bc5425":"#007469":"#8a9f9e"} strokeWidth={match?4:2}
@@ -121,7 +132,7 @@ export default function MapView({pathway,positions,links,active,focus,route,chos
         const idx=route?.nodes.indexOf(id)??-1;
         return <g key={id} data-node={id} transform={"translate("+p.x+" "+p.y+")"}
           role={pathway?"link":"button"} tabIndex={0} aria-label={r.name+" · "+r.type} aria-current={selected?"true":undefined}
-          opacity={(focus||route)&&!lit?.36:1}
+          opacity={(focus||route)&&!lit ? .42 : 1}
           onClick={()=>onNode(id)}
           onFocus={e=>{if(e.currentTarget.matches(":focus-visible")&&(p.x<x+76||p.x>x+vw-76||p.y<y+30||p.y>y+vh-30))view(p.x,p.y)}}
           onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onNode(id)}}}>
@@ -141,11 +152,11 @@ export default function MapView({pathway,positions,links,active,focus,route,chos
       <button aria-label="Zoom in" disabled={cam.z>=6} onClick={()=>zoom(4/3)}>+</button>
       <button onClick={()=>view(positions[active].x,positions[active].y,Math.max(2,Math.min(4,cam.z/scale)))}>Locate</button>
     </div>
-    <svg className="net-mini" role="img" aria-label="Minimap. Select a position to centre the map" viewBox={"0 0 "+w+" "+h}
+    <svg className="net-mini" role="img" aria-label="Minimap. Select a position to centre the map" viewBox={"0 0 "+w+" "+h} preserveAspectRatio="none"
       onClick={e=>{const r=e.currentTarget.getBoundingClientRect();view((e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height,Math.max(cam.z,2))}}>
       {links.map(e=><line key={e.from+e.to} {...segment(positions[e.from],positions[e.to])} stroke={shown(e)?"#077566":"#abc1c0"} strokeWidth="10"/>)}
       {ids.map(id=><rect key={id} x={positions[id].x-50} y={positions[id].y-20} width="100" height="40" rx="10" fill={marked.has(id)?"#b4491a":"#658784"}/>)}
-      <rect x={x} y={y} width={vw} height={vh} stroke="#067361" fill="#068c7422" strokeWidth="17"/>
+      <rect x={Math.max(0,x)} y={Math.max(0,y)} width={Math.min(w,vw)} height={Math.min(h,vh)} stroke="#067361" fill="#068c7422" strokeWidth="17"/>
     </svg>
   </div>
 }

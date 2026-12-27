@@ -63,3 +63,24 @@
  .net-mini{right:5px;bottom:5px;width:80px}
  .net-zoom button{padding:5px;min-width:30px}
 }
+
+.net-svg{height:calc(100% - 70px)}
+.net-mini{width:96px;height:60px;bottom:6px}
+.net-stage.net-diagram{min-height:470px}
+.net-zoom{bottom:11px}
+.net-route{display:flex;align-items:center;overflow:auto;gap:5px;padding:3px 2px 5px;flex:none;scrollbar-width:thin}
+.net-route button{white-space:nowrap;font-size:13px}
+.net-route button[aria-current=step]{background:#94431d}
+.net-art .net-head button{font-size:13px}
+@media(max-width:850px){
+ .net-stage.net-diagram{height:clamp(535px,68dvh,690px)}
+ .net-zoom{bottom:14px}
+ .net-mini{width:82px;height:53px}
+ .net-side{padding-bottom:40px}
+}
+@media(max-width:570px){
+ .net-diagram .net-mini{width:35px;height:62px;right:18px}
+ .net-path select{padding-inline:5px}
+ .net-art{padding:12px}
+ .net-zoom button{font-size:12px}
+}

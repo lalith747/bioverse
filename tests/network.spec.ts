@@ -1,0 +1,70 @@
+import {test,expect} from "@playwright/test";
+import {records,pathway,edges} from "../data/atlas";
+const base=process.env.ATLAS_URL??"http://127.0.0.1:3000/";
+for(const width of [390,1440]){
+  test("Interactive graph, route evidence and record filters at "+width,async({page})=>{
+    test.setTimeout(60000);
+    await page.setViewportSize({width,height:880});
+    await page.goto(base+"network");
+    await expect(page.locator("[data-node]")).toHaveCount(records.length);
+    await expect(page.locator("[data-edge]")).toHaveCount(edges.length);
+    await page.getByRole("button",{name:"Fit map"}).click();
+    await page.locator('[data-node="pancreas"]').click();
+    await expect(page.locator(".net-record h2")).toHaveText("Pancreas");
+    await expect(page.locator(".net-near button")).toHaveCount(2);
+    await expect(page.locator(".net-record a").last()).toHaveAttribute("href","/?view=3d#pancreas");
+    const go=page.getByRole("button",{name:"Find a path"});
+    await go.click();
+    const result=page.locator(".net-result");
+    await expect(result.getByRole("status")).toContainText("13 links");
+    await expect(result.locator("li")).toHaveCount(14);
+    await expect(page.locator('[data-edge][data-lit="true"]')).toHaveCount(13);
+    await result.locator("summary").first().click();
+    await expect(result.locator(".net-fact a").first()).toHaveAttribute("href",/^https:/);
+    await page.locator(".net-route button").last().click();
+    await expect(page.locator(".net-record h2")).toHaveText("GLUT4");
+    await expect(page.locator(".net-record a").last()).toHaveAttribute("href","/viewer.html?af=P14672");
+    const permalink=await result.locator("a").first().getAttribute("href");
+    await page.goto(new URL(permalink!,base).href);
+    await expect(result.getByRole("status")).toContainText("13 links");
+    await page.getByLabel("Route",{exact:true}).selectOption("directed");
+    await go.click();
+    await expect(result.getByRole("status")).toContainText("No route");
+    await page.getByLabel("Route",{exact:true}).selectOption("shortest");
+    await go.click();
+    await expect(result.locator("li")).toHaveCount(7);
+    await page.getByLabel("Swap endpoints").click();
+    await expect(page.getByLabel("From",{exact:true})).toHaveValue("glut4");
+    await page.locator(".net-filter select").selectOption("Protein");
+    await page.getByLabel("Find a record").fill("P06213");
+    await page.locator(".net-hits button").first().click();
+    await expect(page.locator(".net-record h2")).toHaveText("INSR");
+    await expect(page.locator(".net-record a").last()).toHaveAttribute("href","/#1irk");
+    expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);
+  });
+  test("Pathway pan, minimap, evidence and protein navigation at "+width,async({page})=>{
+    await page.setViewportSize({width,height:880});
+    await page.goto(base+"network?map=pathway");
+    const svg=page.locator(".net-svg");
+    await expect(page.locator("[data-node]")).toHaveCount(11);
+    await expect(page.locator("[data-edge]")).toHaveCount(12);
+    await page.getByRole("button",{name:"Zoom in"}).click();
+    const before=await svg.getAttribute("viewBox");
+    await svg.press("ArrowDown");
+    await expect(svg).not.toHaveAttribute("viewBox",before!);
+    await page.locator(".net-mini").click();
+    await expect(page.getByLabel("Fit map")).toHaveText("200%");
+    await page.getByLabel("Fit map").click();
+    for(const [i,e] of pathway.entries()){
+      await page.getByLabel("Inspect a reaction").selectOption(String(i));
+      await expect(page.locator(".net-fact p")).toHaveText(e.context);
+      await expect(page.locator(".net-fact a")).toHaveAttribute("href",/^https:/);
+    }
+    await page.locator('[data-node="glut4"]').click();
+    await expect(page.locator("h1")).toHaveText("GLUT4");
+    await page.goBack();
+    await expect(svg).toBeVisible();
+    await page.locator('[data-node="insr"]').press("Enter");
+    await expect(page.locator("h1")).toHaveText("INSR");
+  });
+}
