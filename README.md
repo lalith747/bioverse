@@ -1,9 +1,11 @@
+[https://bioverse-inky.vercel.app/](https://bioverse-inky.vercel.app/)
+
 # BioVerse
 
-An interactive human biology atlas following pancreatic tissue, islets, beta cells, INS, mature insulin and its experimental 1MSO structure. Follow the links to the target-cell pathway and type 2 diabetes context.
+BioVerse is an interactive atlas of human biology. It connects organs, tissues, cells, genes and proteins so you can trace how a molecular event changes what happens in the body.
 
-Use GitHub Actions for verification. In a cloud development environment use Node 24, npm ci, npm run build and npm start. No keys are required. See [project status](docs/PROJECT_STATUS.md) and [scientific sources](docs/SCIENCE.md).
+## Current focus
 
-[Review](docs/REVIEW.md) · [Post-MVP roadmap](docs/ROADMAP.md)
+How does insulin help regulate blood glucose? Start in the pancreas, explore an islet of Langerhans and look inside a beta cell to see how it makes, stores and releases insulin. Follow the **INS** gene to the insulin protein and rotate its experimentally determined 3D structure (PDB **1MSO**).
 
-For a clean cloud test run, use node scripts/structures.mjs before npm test to retrieve the pinned receptor coordinates. The build also retrieves these files.
+Then follow insulin from its receptor through the signalling pathway. Compare how skeletal muscle and adipose tissue take up glucose, how the liver reduces glucose production and how insulin resistance can disrupt these responses in type 2 diabetes. Interactive maps link each step to the genes, proteins and scientific evidence behind it.
