@@ -19,6 +19,7 @@ export const short=(id:string)=>({
 } as Record<string,string>)[id]??nameOf(id);
 export const relation=(e:Edge)=>e.kind.toLowerCase().replaceAll("_"," ");
 export function modelFor(id:string){
+  if(["muscle","liver","adipose","fibre","hepatocyte","adipocyte"].includes(id))return "/#"+(({muscle:"fibre",liver:"hepatocyte",adipose:"adipocyte"} as Record<string,string>)[id]||id);
   if(["body","pancreas","beta"].includes(id))return "/?view=3d#"+id;
   if(["1irk","1ir3","1mso"].includes(id))return "/#"+id;
   if(id==="insulin"||id==="ins")return "/#1mso";
@@ -69,6 +70,8 @@ export const pathwayPositions=Object.fromEntries(Object.entries(track).map(([id,
 // relax edge springs, pair repulsion and rectangular label collisions.
 export function layout(){
   const anchors:Record<string,[number,number]>={
+    muscle:[95,172],fibre:[240,214],adipose:[425,280],adipocyte:[262,380],
+    liver:[638,295],hepatocyte:[931,172],
     body:[82,72],pancreas:[252,72],tissue:[426,72],islet:[600,72],beta:[610,211],
     granule:[444,207],ins:[788,88],insulin:[799,214],"1mso":[970,133],
     "1irk":[1110,72],"1ir3":[1230,203],insr:[999,284],

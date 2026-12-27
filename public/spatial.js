@@ -1,7 +1,7 @@
 import * as T from "./anatomy/three.module.js";
 import {OrbitControls} from "./anatomy/OrbitControls.js";
 const $=id=>document.getElementById(id),scene=new T.Scene(),stage=$("stage"),id=new URLSearchParams(location.search).get("scene");
-const cell=id==="beta",body=id==="body",v=(...a)=>new T.Vector3(...a);
+const target=["fibre","hepatocyte","adipocyte"].includes(id),cell=id==="beta"||target,body=id==="body",v=(...a)=>new T.Vector3(...a);
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"low-power"});
 renderer.setPixelRatio(Math.min(devicePixelRatio,navigator.hardwareConcurrency<=4?1.1:1.7));
 renderer.localClippingEnabled=true;
@@ -25,7 +25,7 @@ function add(key,obj,pick=true){
 }
 function draw(){renderer.render(scene,camera)}
 let frame=0,active="",hover="",ready=false;
-const home=body?[v(0,37,0),v(.08,.01,1),660]:cell?[v(),v(.1,.16,1),11.7]:[v(9,-10,3),v(.04,.19,1),175];
+const home=body?[v(0,37,0),v(.08,.01,1),660]:target?[v(0,.35,0),id==="fibre"?v(.44,.23,1):v(.07,.07,1),12.7]:cell?[v(),v(.1,.16,1),11.7]:[v(9,-10,3),v(.04,.19,1),175];
 function reduced(){
   return matchMedia("(prefers-reduced-motion: reduce)").matches||((parent===window||document.referrer.startsWith(location.origin+'/'))&&!!parent.document.querySelector(".motion[aria-pressed=true]"));
 }
@@ -116,19 +116,22 @@ canvas.onpointermove=e=>{
  if(hover!==k){hover=k;items.get("pancreas")?.hover?.(k);paint()}
 };
 canvas.onpointerleave=()=>{hover="";$("tip").hidden=true;paint()};
-canvas.addEventListener("webglcontextlost",()=>{document.body.dataset.ready="failed";$("loading").hidden=false;$("loading").textContent="Graphics context lost. Use the plate or microscopy view."});
+canvas.addEventListener("webglcontextlost",()=>{document.body.dataset.ready="failed";$("loading").hidden=false;$("loading").textContent="Graphics context lost. Use the description outside the viewer."});
 window.addEventListener("pagehide",e=>{
  if(e.persisted)return;
  cancelAnimationFrame(frame);observer.disconnect();controls.dispose();
  scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();if(o.isInstancedMesh)o.dispose()});
  renderer.dispose();renderer.forceContextLoss();
 });
-$("kind").textContent=cell?"β cell · schematic":body?"Human torso · atlas":"Pancreas · atlas";
-const model=await (cell?import("./cell.js"):import("./organs.js"));
-const reset=await model.build({T,v,mat,register,add,tool,draw,rnd,body,items,scene,reduced,describe});
+$("kind").textContent=target?({fibre:"Muscle fibre",hepatocyte:"Hepatocyte",adipocyte:"White adipocyte"})[id]+" · model":cell?"β cell · schematic":body?"Human torso · atlas":"Pancreas · atlas";
+const model=await (target?import("./target.js"):cell?import("./cell.js"):import("./organs.js"));
+const reset=await model.build({id,T,v,mat,register,add,tool,draw,rnd,body,items,scene,reduced,describe});
 function restore(){
  active="";hover="";reset();
- describe(...(cell?["Inside a beta cell","Teaching model. Select an organelle to focus. Checkboxes control visibility. Shapes, counts and sizes are illustrative."]:body?["Human torso","Front view · the person’s right is on your left. Select a tissue to zoom. The gold fat patch is illustrative."]:["Pancreas and ducts","Move Cutaway to expose the duct tree. Region boundaries are approximate. Gold islet markers are enlarged examples."]));
+ describe(...(target?["Cell cutaway","Choose a structure to focus. Use the response controls above to see the effects of insulin."]:cell?["Inside a beta cell","Teaching model. Select an organelle to focus. Checkboxes control visibility. Shapes, counts and sizes are illustrative."]:body?["Human torso","Front view · the person’s right is on your left. Select a tissue to zoom. The gold fat patch is illustrative."]:["Pancreas and ducts","Move Cutaway to expose the duct tree. Region boundaries are approximate. Gold islet markers are enlarged examples."]));
  fly(...home,true);paint();
 }
 $("reset").onclick=restore;resize();restore();ready=true;$("loading").hidden=true;document.body.dataset.ready="true";
+const requested=new URLSearchParams(location.search).get("focus");
+if(body&&items.has(requested))focus(requested);
+if(target&&window.parent!==window)parent.postMessage("bioverse-ready",location.origin);

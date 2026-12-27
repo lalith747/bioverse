@@ -29,4 +29,4 @@ input{accent-color:#82debb;margin:0}input[type=range]{width:90px}
 <header><span id="kind">Reference model</span><div class="actions"><button id="out" aria-label="Move farther">−</button><button id="in" aria-label="Move closer">+</button><button id="reset">Reset</button><button id="wide" aria-label="Full screen">⛶</button></div></header>
 <div id="stage"><div id="loading" role="status">Preparing geometry…<progress aria-label="Loading geometry"></progress></div><div id="hint">Drag to rotate · Pinch to zoom · Select a structure</div><div id="tip" hidden></div></div>
 <div id="panel"><div id="tools"></div><div id="layers" role="group" aria-label="Structures"></div><div id="info" aria-live="polite"></div></div>
-<script type="module">import("./spatial.js").catch(()=>{document.querySelector("#loading").textContent="3D unavailable. Use the plate or microscopy view above.";document.body.dataset.ready="failed"})</script></body></html>
+<script type="module">import("./spatial.js").catch(()=>{document.querySelector("#loading").textContent="3D unavailable. Use the atlas text and controls outside this viewer.";document.body.dataset.ready="failed"})</script></body></html>

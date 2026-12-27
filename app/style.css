@@ -303,3 +303,18 @@ dialog select,.research input:not([type=checkbox]),textarea{border:1px solid #94
  .split .muscle .compact{display:block}
  .split .muscle-title,.split .cell-result{font-size:12px;padding:4px 0;min-height:43px;display:grid;align-items:center}
 }
+
+.targets{margin:0 4% 16px;flex:none;display:grid;gap:10px;min-width:0}
+.journey main:has(.targets) footer{position:static;flex-shrink:0}
+.target-tabs,.state-controls{display:flex;align-items:stretch;gap:5px}
+.targets a{text-decoration:underline;text-underline-offset:3px}
+.target-tabs a,.state-controls button{padding:9px 5px;flex:1;display:grid;align-items:center;text-align:center;border:1px solid #bfcdc9;border-radius:8px;background:white;color:#155047;font:600 13px/1.35 system-ui;text-decoration:none}
+.target-tabs [aria-current],.state-controls button:nth-child(2){background:#134c47;color:white}
+.scale-choice [aria-current],.state-controls button[aria-pressed=true]{background:#d9f3e6;color:#133f39;border-color:#65a78f}
+.target-intro,.response,.target-summary{padding:14px;border-radius:12px;background:#edf3f0;color:#143e38}
+.targets p{margin:5px 0;font-size:14px}
+.targets input{display:block;width:100%;margin:12px 0 8px;accent-color:#166957}
+.targets iframe{width:100%;height:clamp(555px,65vh,740px);background:#102838;border-radius:14px}
+.target-summary h2{font-size:23px;margin:3px 0 10px}
+.targets small,.target-summary a{font-size:12px}
+@media(max-width:650px){.targets{margin-inline:2%}.targets iframe{height:630px}.state-controls button,.target-tabs a{font-size:12px}.response{padding:8px}}

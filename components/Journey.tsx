@@ -7,7 +7,7 @@ const indexOf=(id:string)=>route.findIndex(s=>s.id===id);
 
 export function Trail({id,parent}:{id:string;parent?:string}){
   const i=indexOf(id);
-  const entries=i<0?[{id:"body",title:"Body"},...(parent?[{id:parent,title:byId.get(parent)!.name}]:[]),{id,title:byId.get(id)!.name}]:
+  const entries=i<0?[{id:"body",title:"Body"},...(parent&&parent!=="body"?[{id:parent,title:byId.get(parent)!.name}]:[]),{id,title:byId.get(id)!.name}]:
     i<9?route.slice(0,9):[route[0],route[7],route[9],route[i]].filter((v,j,a)=>a.indexOf(v)===j);
   const active=useRef<HTMLAnchorElement>(null);
   useEffect(()=>{

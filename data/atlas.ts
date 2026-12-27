@@ -39,6 +39,12 @@ export const sources: Record<string,readonly [string,string,string]> = {
   muscleIRS:["Insulin signalling in human skeletal muscle · PMID 10868945","https://pubmed.ncbi.nlm.nih.gov/10868945/","Human muscle study"],
   muscleGLUT:["GLUT4 trafficking in human insulin resistance","https://pmc.ncbi.nlm.nih.gov/articles/PMC508827/","Human muscle study"],
   variableAKT:["Preserved AKT activation in muscle despite lower PI3K activity","https://pmc.ncbi.nlm.nih.gov/articles/PMC408433/","Human muscle study"],
+  action:["Petersen & Shulman · Mechanisms of insulin action","https://pmc.ncbi.nlm.nih.gov/articles/PMC6170977/","Physiological Reviews · 2018"],
+  hepatic:["Regulation of hepatic glucose metabolism","https://pmc.ncbi.nlm.nih.gov/articles/PMC5777172/","Review · direct and indirect insulin action"],
+  transport:["Liver glucose metabolism in humans","https://pmc.ncbi.nlm.nih.gov/articles/PMC5293555/","Review · GLUT2 and glucose flux"],
+  fibreShape:["Physiology of skeletal muscle","https://www.ncbi.nlm.nih.gov/books/NBK537139/","NCBI Bookshelf · muscle fibre organization"],
+  liverShape:["Microscopic anatomy of the liver","https://pmc.ncbi.nlm.nih.gov/articles/PMC6448667/","Review · liver histology"],
+  fatShape:["Imaging white adipose tissue","https://pmc.ncbi.nlm.nih.gov/articles/pmid/24480339/","Microscopy · model systems"],
   disease: ["NIDDK · Type 2 diabetes", "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes", "Educational review"]
 } as const;
 type Source = keyof typeof sources;
@@ -72,6 +78,12 @@ export const records = [
   ]),
   record("pi3k","PI3K","Protein complex","Class IA phosphoinositide 3-kinase.","The example here pairs the regulatory p85α and catalytic p110α subunits. Other pairings exist.",["P27986","P42336","lipid"],["phosphoinositide 3-kinase"]),
   record("pip3","PIP₃","Compound","Phosphatidylinositol 3,4,5-trisphosphate.","This short-lived lipid helps recruit AKT and PDK1 to the inner face of the plasma membrane.",["lipid"],["PIP3","phosphatidylinositol trisphosphate"]),
+  record("muscle","Skeletal muscle","Tissue","Insulin promotes glucose uptake and glycogen storage.","The pectoralis major is a visible example. Muscle contraction also stimulates glucose uptake through partly separate signals.",["action","fibreShape","bp"],["striated muscle","pectoralis major"]),
+  record("fibre","Muscle fibre","Cell type","A skeletal muscle fibre is a long cell packed with parallel myofibrils.","Insulin promotes delivery of GLUT4 to the surface and transverse tubules. Glucose can fuel contraction or be stored as glycogen.",["action","fibreShape","traffic"],["skeletal myocyte","muscle fiber","sarcolemma","myofiber"]),
+  record("liver","Liver","Organ","Insulin helps reduce glucose output and promotes glycogen storage.","Hepatocytes respond to insulin directly. Reduced fatty acid and glycerol delivery from adipose tissue also helps limit gluconeogenesis.",["hepatic","action","bp"],["hepatic glucose output","gluconeogenesis"]),
+  record("hepatocyte","Hepatocyte","Cell type","A liver cell that exchanges glucose with blood.","GLUT2 allows glucose movement in either direction. Insulin changes metabolism inside the cell. Glucose availability and other hormones influence net flux.",["transport","hepatic","liverShape"],["liver cell","GLUT2","SLC2A2","glycogenesis"]),
+  record("adipose","Adipose tissue","Tissue","Insulin supports fat storage and restrains lipid breakdown.","White adipose tissue stores energy as triglycerides. The abdominal overlay shows one example of subcutaneous fat.",["action","fatShape","bp"],["fat tissue","subcutaneous fat","white fat"]),
+  record("adipocyte","White adipocyte","Cell type","A fat cell stores most of its lipid in one large droplet.","Insulin promotes GLUT4 trafficking and suppresses lipolysis, reducing release of fatty acids and glycerol.",["action","fatShape","traffic"],["fat cell","lipolysis","triglycerides"]),
   record("diabetes","Type 2 diabetes","Disease","Blood glucose rises when insulin secretion cannot meet the body’s needs.","Insulin resistance reduces the response of target tissues. Beta-cell dysfunction limits compensatory insulin secretion. Their relative contributions vary between people.",["disease","review","muscleIRS","muscleGLUT","variableAKT"],["T2D","T2DM","insulin resistance"])
 ];
 export const byId = new Map(records.map(item=>[item.id,item]));
@@ -109,6 +121,13 @@ export const edges = [
   link("insulin","1mso","HAS_STRUCTURE","The crystal contains processed human insulin.","pdb"),
   ...Array.from(new Set(pathway.flatMap(edge=>[edge.from,edge.to]))).map(id=>link(id,"signal","PARTICIPATES_IN","Component of the muscle and adipose signalling branch.",byId.get(id)!.refs[0])),
   ...pathway,
+  link("fibre","muscle","PART_OF","Skeletal muscle contains bundles of muscle fibres.","fibreShape"),
+  link("hepatocyte","liver","PART_OF","Hepatocytes form the main functional tissue of the liver.","liverShape"),
+  link("adipocyte","adipose","PART_OF","White adipocytes store triglycerides in adipose tissue.","fatShape"),
+  link("glut4","fibre","EXPRESSED_IN","Insulin promotes GLUT4 delivery to muscle fibre membranes.","action"),
+  link("glut4","adipocyte","EXPRESSED_IN","Insulin promotes GLUT4 delivery to the fat cell surface.","traffic"),
+  link("insr","hepatocyte","EXPRESSED_IN","Hepatic insulin receptors help regulate glycogen metabolism.","hepatic"),
+  link("adipose","liver","ASSOCIATED_WITH","Suppressed fat breakdown reduces delivery of fatty acids and glycerol to the liver.","hepatic"),
   link("signal","diabetes","ASSOCIATED_WITH","Insulin resistance reduces target tissue responses.","disease"),
   link("beta","diabetes","ASSOCIATED_WITH","Impaired secretion can limit compensation for insulin resistance.","review")
 ];

@@ -5,6 +5,7 @@ import {proteins} from "../data/proteins";
 import {Journey,Trail} from "./Journey";
 import dynamic from "next/dynamic";
 import {getImageProps} from "next/image";
+const Target=dynamic(()=>import("./Target"),{loading:()=> <p role="status">Loading tissue…</p>});
 const Cascade=dynamic(()=>import("./Cascade"),{loading:()=> <p role="status">Loading comparison…</p>});
 const Pathway=dynamic(()=>import("./Pathway"),{loading:()=> <p role="status">Loading pathway…</p>});
 const Research=dynamic(()=>import("./Research"),{ssr:false,loading:()=> <p role="status">Opening workspace…</p>});
@@ -14,6 +15,7 @@ const groups=[
   ["Gene & protein","ins","insulin"],
   ["Molecular workbench","1mso","1irk","1ir3"],
   ["Mechanisms","signal","diabetes"],
+  ["Insulin targets","muscle","fibre","liver","hepatocyte","adipose","adipocyte"],
   ["Signal proteins",...proteins.map(p=>p.id)]
 ];
 const stages=["pancreas","tissue","islet","beta","ins","insulin","1mso","signal","diabetes"];
@@ -150,6 +152,7 @@ function Workbench({id,code}:{id:string,code:string}){
 
 function Visual({item,sequence}:{item:Entity,sequence:string}){
   const {id}=item;
+  if(["muscle","fibre","liver","hepatocyte","adipose","adipocyte"].includes(id))return <Target key={id} id={id}/>;
   if(id==="body")return <Plate id="body"/>;
   if(id==="granule")return <Microscopy/>;
   if(id==="beta")return <Secretion/>;
@@ -301,7 +304,7 @@ export default function Explorer({sequence}:{sequence:string}){
   const item=byId.get(id)!;
   const next=stages[stages.indexOf(id)+1];
   const related=edges.filter(e=>e.from===id||e.to===id);
-  const parent=id==="signal"?"insulin":id==="1ir3"||id==="1irk"?"insr":stages.includes(id)?stages[stages.indexOf(id)-1]:"signal";
+  const parent=({muscle:"body",liver:"body",adipose:"body",fibre:"muscle",hepatocyte:"liver",adipocyte:"adipose"} as Record<string,string>)[id]??(id==="signal"?"insulin":id==="1ir3"||id==="1irk"?"insr":stages.includes(id)?stages[stages.indexOf(id)-1]:"signal");
   return <div className="shell">
     <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus()}}>Skip to atlas</a>
     <header><button id="show-tree" aria-controls="atlas-tree" aria-expanded={panel==="tree"} className="mobile" onClick={()=>setPanel("tree")} aria-label="Open navigation">☰</button>
