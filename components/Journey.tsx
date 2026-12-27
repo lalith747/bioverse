@@ -45,7 +45,7 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
     const old=last.current;last.current=i;
     if(i<0){setPlay(false);setTour(false)}
     if(end)setPlay(false);
-    if(old===i||still||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(i<0||old===i||still||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const view=root.current?.querySelector(stop?.level==="Atoms"||!stop?"main .title":"main .frame,main article,main .micro");
     if(!view)return;
     let live=true;
@@ -101,8 +101,8 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
       if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||document.querySelector("dialog[open]")||(e.target as HTMLElement).closest("textarea,select,input,[contenteditable],.graph,.cascade"))return;
       if(e.key==="Escape"){setPlay(false);setTour(false);setHint(false)}
       if(e.code==="Space"&&tour&&!end&&!(e.target as HTMLElement).closest("button,a,summary")){e.preventDefault();setPlay(v=>!v)}
-      if(!stop)return;
-      const d=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0;
+      if(!stop||(e.target as HTMLElement).closest("button,summary,.research,.sequence code"))return;
+      const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
       if(d&&route[i+d]&&!(e.target as HTMLElement).closest(".frame")){e.preventDefault();step(d)}
     }
     const surface=el.querySelector(".ruler")!;
@@ -132,13 +132,13 @@ export function Journey({id,blocked,children}:{id:string;blocked:boolean;childre
           <button aria-label="Next stop" disabled={end} onClick={()=>step(1)}>→</button>
           <span>{i+1} / {route.length}</span>
           <button onClick={()=>{setPlay(false);setTour(false)}}>End tour</button></>:<>
-          <button className="tour-start" aria-label="Guided tour" onClick={()=>{setTour(true);setPlay(true);setHint(false);jump(0)}}>▶　Guided tour</button>
-          <button aria-expanded={hint} aria-label="Journey controls" onClick={()=>setHint(!hint)}>?</button>
+          <button className="tour-start" aria-label="Guided tour" onClick={()=>{setTour(true);setPlay(true);setHint(false);jump(0)}}><svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14"><path d="M1 1L11 7 1 13Z" fill="currentColor"/></svg>Guided tour</button>
+          <button aria-expanded={hint} aria-label="Journey controls" title="Journey controls" onClick={()=>setHint(!hint)}>?</button>
           <button className="motion" aria-pressed={still} onClick={()=>setStill(!still)}>{still?"Motion off":"Reduce motion"}</button></>}
         <span className="units" title="Reference unit only, not a calibrated measurement">{level||"Context"} {stop&&<b>{stop.unit}</b>}</span>
       </div>
       {tour&&stop&&<div role="status" className="caption">{stop.caption}</div>}
-      {hint&&<div className="caption">Scroll over the ruler, pinch it or press arrow keys to change stops. Space pauses the tour. Esc exits. Units indicate scale only. Gene and protein views are conceptual links, not nested images.</div>}
+      {hint&&<div className="caption">Scroll over the ruler, pinch it or use left and right arrow keys to change stops. Space pauses the tour. Esc exits. Units indicate scale only. Gene and protein views are conceptual links, not nested images.</div>}
     </div>
     <div className="ruler" role="navigation" aria-label="Scale ruler">
       {levels.map((s,n)=><a key={s.id} aria-label={s.level} href={"#"+s.id} aria-current={level===s.level?"step":undefined} onClick={()=>{setPlay(false);setTour(false)}} title={s.level+" · "+s.unit}>

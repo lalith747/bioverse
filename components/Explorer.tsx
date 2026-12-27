@@ -1,8 +1,9 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {byId,edges,records,search,sources,type Entity} from "../data/atlas";
+import {byId,edges,sources,type Entity} from "../data/atlas";
 import {proteins} from "../data/proteins";
 import {Journey,Trail} from "./Journey";
+import {AtlasBar,AtlasSearch,Icon} from "./AtlasBar";
 import dynamic from "next/dynamic";
 import {getImageProps} from "next/image";
 const Target=dynamic(()=>import("./Target"),{loading:()=> <p role="status">Loading tissue…</p>});
@@ -70,7 +71,7 @@ function Plate({id}:{id:PlateId}){
       <button aria-label="Reset zoom" onClick={()=>setZoom(100)}>{zoom}%</button>
       <button aria-label="Zoom in" disabled={zoom>=300} onClick={()=>setZoom(zoom+25)}>+</button>
     </div>
-    <div className="frame" ref={frame} tabIndex={0} aria-label="Scrollable atlas image">
+    <div className="frame" ref={frame} tabIndex={0} role="region" aria-label="Scrollable atlas image">
       {failed?<p>Image unavailable. <a href={plate.source}>Open original ↗</a></p>:<img {...imageProps} draggable={false} onError={()=>preview?setOriginal(true):setFailed(true)} style={{width:zoom+"%",height:zoom+"%"}}/>}
     </div>
     <figcaption><a href={plate.source} target="_blank" rel="noreferrer">{plate.credit} ↗</a> · {id==="body"?<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>:<a href={"https://creativecommons.org/licenses/"+(id==="pancreas"?"by":"by-sa")+"/3.0/"} target="_blank" rel="noreferrer">{id==="pancreas"?"CC BY 3.0":"CC BY-SA 3.0"}</a>}</figcaption>
@@ -242,18 +243,16 @@ export default function Explorer({sequence}:{sequence:string}){
   const [panel,setPanel]=useState("");
   const [left,setLeft]=useState(true);
   const [right,setRight]=useState(true);
-  const [query,setQuery]=useState("");
+  const [finding,setFinding]=useState(false);
   const [research,setResearch]=useState("");
   const [returnLink,setReturnLink]=useState<{token:string}>();
   const [opened,setOpened]=useState(false);
-  const [filter,setFilter]=useState("");
-  const results=search(query).filter(r=>!filter||r.type===filter);
   const researchTrigger=useRef<HTMLElement|null>(null);
   function openResearch(section:string){
     researchTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     setOpened(true);setResearch(section);
   }
-  const dialog=useRef<HTMLDialogElement>(null);
+
   useEffect(()=>{
     const update=()=>{
       const key=location.hash.slice(1);
@@ -266,22 +265,25 @@ export default function Explorer({sequence}:{sequence:string}){
       }
       setModel(new URLSearchParams(location.search).get("view")==="3d");
       setId(byId.has(key)?key:"pancreas");
-      setPanel("");setResearch("");dialog.current?.close();
+      setPanel("");setResearch("");setFinding(false);
     };
     const keyboard=(e:KeyboardEvent)=>{
-      if((e.metaKey||e.ctrlKey)&&e.key==="k"&&!document.querySelector("dialog[open]")){e.preventDefault();setPanel("");dialog.current?.showModal()}
+      if((e.metaKey||e.ctrlKey)&&e.key==="k"&&!document.querySelector("dialog[open]")){e.preventDefault();setPanel("");setFinding(true)}
       if(e.key==="Escape")setPanel("");
     };
     update();setResolved(true);window.addEventListener("hashchange",update);window.addEventListener("keydown",keyboard);
     return ()=>{window.removeEventListener("hashchange",update);window.removeEventListener("keydown",keyboard)};
   },[]);
   useEffect(()=>{
+    document.title=byId.get(id)!.name+" · BioVerse";
     if(location.hash)document.querySelector<HTMLElement>("main h1")?.focus({preventScroll:true});
   },[id]);
   useEffect(()=>{
     if(!panel)return;
     const sheet=document.querySelector<HTMLElement>(".open");
     sheet?.querySelector("button")?.focus();
+    const background=Array.from(document.querySelectorAll<HTMLElement>(".shell>header,.shell>.crumb,.shell>.skip,.journey,.workspace>nav:not(.open),.workspace>aside:not(.open)"));
+    for(const el of background)el.inert=true;
     const trap=(e:KeyboardEvent)=>{
       if(e.key!=="Tab"||!sheet)return;
       const links=Array.from(sheet.querySelectorAll<HTMLElement>("button,a,summary")).filter(el=>el.getClientRects().length);
@@ -297,6 +299,7 @@ export default function Explorer({sequence}:{sequence:string}){
     return ()=>{
       media.removeEventListener("change",resize);
       document.removeEventListener("keydown",trap);
+      for(const el of background)el.inert=false;
       document.getElementById("show-"+panel)?.focus({preventScroll:true});
     };
   },[panel]);
@@ -307,32 +310,28 @@ export default function Explorer({sequence}:{sequence:string}){
   const parent=({muscle:"body",liver:"body",adipose:"body",fibre:"muscle",hepatocyte:"liver",adipocyte:"adipose"} as Record<string,string>)[id]??(id==="signal"?"insulin":id==="1ir3"||id==="1irk"?"insr":stages.includes(id)?stages[stages.indexOf(id)-1]:"signal");
   return <div className="shell">
     <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus()}}>Skip to atlas</a>
-    <header><button id="show-tree" aria-controls="atlas-tree" aria-expanded={panel==="tree"} className="mobile" onClick={()=>setPanel("tree")} aria-label="Open navigation">☰</button>
-      <a href="#pancreas" className="brand"><span>✳</span> BioVerse</a>
-      <button className="search" onClick={()=>dialog.current?.showModal()}><span>Search<span className="desktop"> atlas</span></span> <kbd>⌘ K</kbd></button>
-      <div className="research-actions"><button onClick={()=>openResearch("papers")}>Literature</button><button onClick={()=>openResearch("saved")}>Collections</button></div>
-    </header>
+    <AtlasBar open={panel==="tree"} menu={()=>setPanel("tree")} research={openResearch} find={()=>setFinding(true)}/>
     <div className="crumb" role="navigation" aria-label="Atlas history">
-      <button className="desktop" aria-expanded={left} aria-label="Toggle navigation" onClick={()=>setLeft(!left)}>◧</button>
-      <button aria-label="Back" onClick={()=>history.back()}>←</button><button aria-label="Forward" onClick={()=>history.forward()}>→</button>
+      <button className="desktop" aria-expanded={left} aria-label="Toggle navigation" onClick={()=>setLeft(!left)}><Icon name="left"/></button>
+      <button aria-label="Back" onClick={()=>history.back()}><Icon name="back"/></button><button aria-label="Forward" onClick={()=>history.forward()}><Icon name="next"/></button>
       <Trail id={id} parent={parent}/>
-      <button className="desktop ml-auto" aria-expanded={right} aria-label="Toggle context" onClick={()=>setRight(!right)}>◨</button>
+      <button className="desktop ml-auto" aria-expanded={right} aria-label="Toggle context" onClick={()=>setRight(!right)}><Icon name="right"/></button>
     </div>
     <div className="workspace">
-      {panel&&<button className="shade mobile" tabIndex={-1} aria-label="Close panel" onClick={()=>setPanel("")}/>}
+      {panel&&<button className="shade mobile" aria-hidden="true" tabIndex={-1} aria-label="Close panel" onClick={()=>setPanel("")}/>}
       <nav id="atlas-tree" aria-label="Biological navigation" className={(left?"":"collapsed ")+(panel==="tree"?"open":"")}>
         <button className="mobile close" onClick={()=>setPanel("")}>Close ×</button>
-        <section className="map-links"><h3>Explore connections</h3><a href={"/network?focus="+id}>Knowledge graph</a><a href="/network?map=pathway">Pathway map</a></section>
+        <section className="map-links"><h3>Explore connections</h3><a href={"/network?focus="+id}><Icon name="graph"/>Knowledge graph</a><a href="/network?map=pathway"><Icon name="map"/>Pathway map</a></section>
         {groups.map(([group,...ids])=><section key={group}><h3>{group}</h3>{ids.map(key=>
           <a key={key} aria-current={id===key?"page":undefined} onClick={()=>setPanel("")} href={"#"+key}>{label(key)}</a>)}</section>)}
       </nav>
-      <Journey id={id} blocked={Boolean(panel||research)}>
+      <Journey id={id} blocked={Boolean(panel||research||finding)}>
       <main key={id} id="content" tabIndex={-1}>
         {id==="pancreas"&&<a className="start-body" href="#body">From body to atoms <span>Start exploring →</span></a>}
         <div className="title"><small>{item.type}　/　<i>{item.organism}</i></small><h1 tabIndex={-1}>{item.name}</h1></div>
         {hasModel&&<div className="modebar" role="group" aria-label="View mode">
           <button aria-pressed={!model} onClick={()=>switchView(false)}>{id==="beta"?"Microscopy & secretion":"Anatomical plate"}</button>
-          <button aria-pressed={model} onClick={()=>switchView(true)}>◇　Interactive 3D</button>
+          <button aria-pressed={model} onClick={()=>switchView(true)}><Icon name="cube"/>Interactive 3D</button>
         </div>}
         {resolved&&(hasModel&&model?<SpatialView id={id}/>:id==="signal"?<Pathway {...{selection,setSelection,tissue,setTissue}}/>:<Visual item={item} sequence={sequence}/>)}
         <footer><button id="show-context" aria-controls="atlas-context" aria-expanded={panel==="context"} className="mobile" onClick={()=>setPanel("context")}>Evidence & details</button>
@@ -355,29 +354,7 @@ export default function Explorer({sequence}:{sequence:string}){
         })}</section>
       </aside>
     </div>
-    <dialog ref={dialog} onClose={()=>{setQuery("");setFilter("")}} aria-label="Search atlas" onKeyDown={e=>{
-      if(e.key==="Escape"){e.preventDefault();dialog.current?.close();return}
-      const links=Array.from(dialog.current!.querySelectorAll<HTMLAnchorElement>(".result"));
-      if(!links.length||e.target instanceof HTMLSelectElement)return;
-      const index=links.indexOf(e.target as HTMLAnchorElement);
-      if(e.key==="Enter"&&e.target instanceof HTMLInputElement){e.preventDefault();links[0].click()}
-      if(e.key==="ArrowDown"||e.key==="ArrowUp"){
-        e.preventDefault();
-        const next=index<0?(e.key==="ArrowDown"?0:links.length-1):(index+(e.key==="ArrowDown"?1:-1)+links.length)%links.length;
-        links[next].focus();
-      }
-    }}>
-      <div className="flex"><input autoFocus aria-label="Search biological records" type="search" placeholder="Name, function or identifier" value={query} onChange={e=>setQuery(e.target.value)}/><button onClick={()=>dialog.current?.close()}>Close ×</button></div>
-      <div className="bar">
-        <select aria-label="Record type" value={filter} onChange={e=>setFilter(e.target.value)}>
-          <option value="">All types</option>
-          {Array.from(new Set(records.map(r=>r.type))).sort().map(type=><option key={type}>{type}</option>)}
-        </select>
-        <small role="status">{results.length} results</small>
-      </div>
-      {results.map(result=><a className="result" key={result.id} href={"#"+result.id} onClick={()=>{dialog.current?.close();setPanel("")}}>{result.name}<small>{result.type} · {result.external.join(" · ")||result.organism}</small><span>{result.summary}</span></a>)}
-      {!results.length&&<p>No matching records. Try a gene symbol, protein accession or PDB ID.</p>}
-    </dialog>
+    {finding&&<AtlasSearch dismiss={()=>setFinding(false)}/>}
     {opened&&<Research link={returnLink} clearLink={()=>setReturnLink(undefined)} item={item} view={research} change={setResearch} close={()=>{
       setReturnLink(undefined);setResearch("");
       requestAnimationFrame(()=>researchTrigger.current?.focus({preventScroll:true}));

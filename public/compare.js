@@ -76,6 +76,9 @@ function fit(loop=false){
   camera.position.copy(controls.target).add(v(.35,.23,1).normalize().multiplyScalar((loop?66:138)*Math.max(1,height*(mode==="pair"?2:1)/width)));
   controls.update();draw();
 }
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||
+ (parent!==window&&document.referrer.startsWith(location.origin+"/")&&parent.document.querySelector(".motion[aria-pressed=true]"));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
 function stop(){
   cancelAnimationFrame(frame);playing=false;$("play").textContent="Play";
 }
@@ -87,6 +90,7 @@ function choose(next){
   if(resize)fit();else draw();
 }
 function scrub(value){
+  $("scrub").setAttribute("aria-valuetext",value===0?"1IRK, inactive":value===100?"1IR3, active":value+"% towards 1IR3");
   $("scrub").value=value;$("percent").textContent=value+"%";
   moving.update(value/100);draw();
 }
@@ -95,9 +99,11 @@ $("scrub").oninput=e=>{choose("morph");scrub(+e.target.value)};
 $("play").onclick=()=>{
   if(playing)return stop();
   choose("morph");
+  if(reduced()){scrub(+$("scrub").value===100?0:100);return}
   const initial=+$("scrub").value%100,start=performance.now();
   playing=true;$("play").textContent="Pause";
   function step(now){
+    if(reduced()){stop();return}
     const t=Math.min(100,initial+Math.max(0,Math.floor((now-start)/60)));
     if(t!==+$("scrub").value)scrub(t);
     if(t>=100)stop();else frame=requestAnimationFrame(step);

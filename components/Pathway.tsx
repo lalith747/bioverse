@@ -1,6 +1,6 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef} from "react";
 import Cascade from "./Cascade";
-import type {Core} from "cytoscape";
+
 import {byId,pathway,sources} from "../data/atlas";
 
 const positions:Record<string,[number,number]>={
@@ -13,49 +13,61 @@ const tissues={
   Adipose:"In fat cells, insulin mobilizes stored GLUT4 vesicles. Rab10 participates in their delivery to the cell surface."
 };
 const name=(id:string)=>byId.get(id)!.name;
+// Native links above a single connector layer keep the diagram keyboard accessible.
+function ReactionMap({selection,pick}:{selection:number;pick:(i:number)=>void}){
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const active=pathway[selection];
+  useEffect(()=>{
+    const el=canvas.current!,root=el.parentElement!;
+    const ctx=el.getContext("2d");
+    if(!ctx)return;
+    const segments:number[][]=[];
+    function draw(){
+      const w=root.clientWidth,h=root.clientHeight,ratio=Math.min(devicePixelRatio,2);
+      if(!w||!h)return;
+      el.width=Math.round(w*ratio);el.height=Math.round(h*ratio);
+      const g=ctx!;
+      g.scale(ratio,ratio);g.lineCap="round";
+      const box=root.querySelector("a")!;
+      const point=(id:string)=>[positions[id][0]*w/505,positions[id][1]*h/408];
+      pathway.forEach(({from,to,kind},i)=>{
+        const [x,y]=point(from),[u,v]=point(to),a=Math.atan2(v-y,u-x);
+        const c=Math.cos(a),s=Math.sin(a);
+        const pad=Math.min(box.offsetWidth/2/Math.abs(c),box.offsetHeight/2/Math.abs(s))+2;
+        const l=x+c*pad,t=y+s*pad,r=u-c*pad,b=v-s*pad;
+        segments[i]=[l,t,r,b];
+        const ink=selection===i?"#ac451c":"#567773";
+        g.strokeStyle=ink;g.fillStyle=ink;g.lineWidth=i===selection?3:1.7;
+        g.setLineDash(kind==="RECRUITS"?[4,4]:[]);
+        g.beginPath();g.moveTo(l,t);g.lineTo(r-c*5,b-s*5);g.stroke();
+        g.beginPath();g.moveTo(r,b);g.lineTo(r-c*8-s*4,b-s*8+c*4);g.lineTo(r-c*8+s*4,b-s*8-c*4);g.fill();
+      });
+    }
+    function hit(e:MouseEvent){
+      let nearest=13,index=-1;
+      segments.forEach(([x,y,u,v],i)=>{
+        const dx=u-x,dy=v-y;
+        const t=Math.min(1,Math.max(0,((e.offsetX-x)*dx+(e.offsetY-y)*dy)/(dx*dx+dy*dy||1)));
+        const d=Math.hypot(e.offsetX-x-dx*t,e.offsetY-y-dy*t);
+        if(d<nearest){nearest=d;index=i}
+      });
+      if(index>=0)pick(index);
+    }
+    const observer=new ResizeObserver(draw);observer.observe(root);
+    el.addEventListener("click",hit);
+    return ()=>{observer.disconnect();el.removeEventListener("click",hit)};
+  },[selection,pick]);
+  return <div className="graph" role="group" aria-label="Insulin pathway. Open a record or choose a reaction in the list below.">
+    <canvas aria-hidden="true" ref={canvas}/>
+    {Object.entries(positions).map(([id,[x,y]])=>
+      <a key={id} href={"#"+id} data-lit={id===active.from||id===active.to} style={{left:x*100/505+"%",top:y*100/408+"%"}}>{name(id)}</a>)}
+  </div>
+}
 export default function Pathway({selection,setSelection,tissue,setTissue}:{
   selection:number; setSelection:(index:number)=>void;
   tissue:keyof typeof tissues; setTissue:(name:keyof typeof tissues)=>void
 }){
-  const container=useRef<HTMLDivElement>(null);
-  const [graph,setGraph]=useState<Core>();
-  const [error,setError]=useState(false);
-  useEffect(()=>{
-    let disposed=false;
-    let cleanup=()=>{};
-    import("cytoscape").then(({default:cytoscape})=>{
-      if(disposed || !container.current)return;
-      const cy=cytoscape({
-        container:container.current,layout:{name:"preset",padding:10},autoungrabify:true,
-        userZoomingEnabled:false,userPanningEnabled:false,
-        elements:[
-          ...Object.entries(positions).map(([id,[x,y]])=>({data:{id,label:name(id)},position:{x,y}})),
-          ...pathway.map(({from,to,kind},i)=>({data:{id:"edge"+i,source:from,target:to,index:i,kind}}))
-        ],
-        style:[
-          {selector:"node",style:{shape:"round-rectangle",width:100,height:44,"background-color":"#e6eee9",color:"#284c3c",label:"data(label)","text-valign":"center","font-size":18,"font-weight":600}},
-          {selector:"#insulin, #glut4, #pip3",style:{"background-color":"#e1eaf1",color:"#32546c"}},
-          {selector:"edge",style:{width:2,"line-color":"#83978c","target-arrow-color":"#607868","target-arrow-shape":"triangle","curve-style":"bezier"}},
-          {selector:'edge[kind="RECRUITS"]',style:{"line-style":"dashed"}},
-          {selector:"node.active",style:{"background-color":"#355c4b",color:"white"}},
-          {selector:"edge.active",style:{width:4,"line-color":"#a74d48","target-arrow-color":"#a74d48"}}
-        ]
-      });
-      cy.on("tap","node",e=>{location.hash=e.target.id()});
-      cy.on("tap","edge",e=>setSelection(e.target.data("index")));
-      const resize=new ResizeObserver(()=>cy.resize().fit(undefined,10));
-      resize.observe(container.current);
-      cleanup=()=>{resize.disconnect();cy.destroy()};
-      setGraph(cy);
-    }).catch(()=>setError(true));
-    return ()=>{disposed=true;cleanup()};
-  },[]);
   const edge=pathway[selection];
-  useEffect(()=>{
-    if(!graph)return;
-    graph.elements().removeClass("active");
-    graph.getElementById("edge"+selection).addClass("active").connectedNodes().addClass("active");
-  },[graph,selection]);
   const source=sources[edge.source];
   return <div className="pathway">
     <div className="record-links"><a href="/network?map=pathway">Interactive pathway map ↗</a><a href="/network?path=1&focus=pancreas&to=glut4">Pancreas to GLUT4 ↗</a></div>
@@ -66,7 +78,7 @@ export default function Pathway({selection,setSelection,tissue,setTissue}:{
       {(["Muscle","Adipose"] as const).map(key=><button key={key} aria-pressed={key===tissue} onClick={()=>setTissue(key)}>{key==="Muscle"?"Skeletal muscle":"Adipose tissue"}</button>)}
     </div>
     <p>{tissues[tissue]} <a href={sources.tissues[1]} target="_blank" rel="noreferrer">Review ↗</a></p>
-    {error?<p>Graph unavailable. Use the relationship list below.</p>:<div ref={container} className="graph" role="group" aria-label="Insulin pathway. Choose a node to open its record or inspect a reaction below."/>}
+    <ReactionMap selection={selection} pick={setSelection}/>
     <small>Arrows show signal direction · Dashed lines show recruitment · IRS and AKT branches can operate in parallel</small>
     <div className="inspect">
       <button aria-label="Previous reaction" disabled={!selection} onClick={()=>setSelection(selection-1)}>←</button>

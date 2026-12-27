@@ -1,0 +1,138 @@
+/* Atlas shell and record surfaces */
+.shell{
+ --green:#10594e;--line:#d6e2df;--paper:#f6f9f7;--muted:#465f5c;
+ color:#183b39;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+.shell :is(button,a,input,select,textarea,summary){touch-action:manipulation}
+.shell button,.shell input,.shell select,.shell textarea{font-family:inherit}
+.shell :is(button,a,summary,select):focus-visible{outline:3px solid #0069b5;outline-offset:2px}
+.shell :is(.ruler,.flight,.cascade) :focus-visible{outline:3px solid #ffce74;outline-offset:-3px}
+.shell :focus-visible{scroll-margin-block:18px}
+.shell header{justify-content:space-between;gap:16px;padding-inline:clamp(14px,2vw,36px);height:66px}
+.brand{display:flex;align-items:center;gap:9px;font-size:28px;color:#103e37}
+.brand svg{flex:none}
+.shell .search,.research-actions button,.map-links a,.modebar button,.crumb button{display:flex;align-items:center;gap:8px;border-radius:9px}
+.shell .search{background:#f3f7f5;border-color:#cbdad5;min-height:41px;padding:7px 13px;justify-content:flex-start;font-size:14px;color:#385957}
+.shell .search kbd{margin-left:auto;color:#415f59;border:1px solid #c6d8d3;padding:2px 6px;background:white;border-radius:5px;font:12px Arial,sans-serif}
+.shell .research-actions button{font-weight:600;padding:10px}
+.shell header button:hover,.crumb button:hover,.shell nav a:hover{background:#e5f2ed;color:#114b42}
+.crumb{padding-inline:clamp(8px,1.7vw,30px);height:44px;gap:5px;background:#fbfcfb}
+.crumb button{min-width:34px;min-height:34px;justify-content:center;color:#29514f}
+.crumb [aria-expanded=false]{background:#d7ede3}
+.trail{margin-inline:8px}
+.trail a+a:before{content:"";width:6px;height:6px;border:solid #829e94;border-width:1px 1px 0 0;transform:rotate(45deg);margin-inline:13px}
+.trail a[aria-current]{color:#0e5146;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px;text-decoration-color:#31927b}
+.shell nav,.shell aside,.journey main{scrollbar-width:thin;scrollbar-color:#9eb8af transparent}
+.shell nav{padding:22px 14px}
+.shell nav section{margin-bottom:23px}
+.shell nav h3,.shell aside h3{color:#45655f;font-weight:700;font-size:11px;letter-spacing:.12em;margin-bottom:9px}
+.shell nav a{padding:9px 12px;border-radius:7px;border:0;color:#284b46}
+.shell nav a[aria-current=page]{background:#dff2e9;box-shadow:inset 3px 0 #167963;color:#0d5145;font-weight:650}
+.shell .map-links a{color:#15584d;font-weight:600}
+.map-links svg{color:#1c776b;flex:none}
+.shell aside{padding:24px clamp(16px,1.7vw,28px);font-size:14px;line-height:1.62}
+.shell aside h2{font-size:26px;line-height:1.2}
+.shell aside section{padding-top:18px;margin-top:20px}
+.shell aside .source{padding:6px 0;line-height:1.45;margin:5px 0}
+.shell aside .source small{margin-top:2px;font-size:12px}
+.shell aside summary{font-weight:600;color:#255d52}
+.shell aside details p a,.shell .plate-note a,.shell figcaption a{text-decoration:underline;text-underline-offset:3px}
+.shell .start-body{padding:10px 5%;background:linear-gradient(105deg,#dbefe7,#f0f7ed);border-bottom:1px solid #cfe3da}
+.shell .start-body span{font-family:inherit;font-size:14px;font-weight:600}
+.journey .title{padding-block:18px 14px}
+.title small{letter-spacing:.035em;color:#44665f;font-weight:600}
+.title small i{letter-spacing:0;font-weight:400}
+.title h1{color:#123e37;font-size:clamp(30px,3vw,44px);overflow-wrap:anywhere}
+.modebar{gap:4px;align-self:flex-start;padding:4px;background:#e3ece7;border-radius:11px}
+.modebar button{min-height:36px;padding:7px 13px;color:#2b524d;font-weight:600;background:transparent;border:none}
+.modebar button[aria-pressed=true]{background:#12584f;color:white;box-shadow:0 2px 4px #0f45341c}
+.shell .flightbar{padding-block:7px}
+.shell .ruler a{font-size:12px}
+.shell .ruler a strong{font-weight:600}
+.flight .tour-start{display:inline-flex;align-items:center;gap:8px}
+.shell .toolbar{gap:3px;color:#34554f;font-size:13px;border-top:0;font-weight:600}
+.toolbar button,.inspect button{border-radius:7px;background:white;border:1px solid #c7d8d3;min-width:35px;min-height:35px;padding:4px 8px}
+figure .frame,.micro-detail,.em-strip{border:1px solid #d3dfdb;box-shadow:0 2px 7px #0b332707;border-radius:13px}
+figure .frame:focus-visible{outline:3px solid #0365ac}
+figure .plate-note{line-height:1.5;padding-left:12px;border-left:3px solid #479685;min-height:0}
+.shell figcaption{font-size:12px;color:#47625d}
+.shell .next{border-radius:9px;font-weight:600;padding-block:12px}
+.shell footer{flex:none;padding-block:13px}
+.journey main>article,.journey main>figure{flex-shrink:0}
+.journey main>figure{flex-basis:auto}
+.shell article{line-height:1.65}
+.shell .result,.shell .sequence,.reaction,.record-links a,.switches button,.structures a{border-radius:9px}
+.shell .result{padding:12px}
+.result small{font-weight:500}
+.atlas-search,.research{border-radius:16px;box-shadow:0 18px 72px #0b241e40}
+.atlas-search>.flex{display:flex;align-items:center;gap:10px}
+.atlas-search input{border:1px solid #a1b9b3;border-radius:9px}
+.atlas-search button{min-height:40px}
+.shell .research button{border-radius:8px;min-height:36px}
+.shell .graph{position:relative;min-height:335px;border:1px solid #c9dcd5;border-radius:14px;background:radial-gradient(#dceae4 1px,transparent 1px) white;background-size:16px 16px}
+.graph canvas{position:absolute;inset:0;width:100%;height:100%}
+.graph a{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:min(18%,108px);height:36px;background:#eef6f3;border:1px solid #80a99d;border-radius:8px;font-size:clamp(11px,1.1vw,15px);font-weight:600;color:#134b41}
+.graph a[data-lit=true]{color:white;background:#17594f;border-color:#164338}
+.graph a:hover{text-decoration:underline;text-underline-offset:3px}
+.shell .inspect{justify-content:center}
+.shell .inspect select{min-height:40px;font-size:14px;background:white;border-radius:7px}
+@media(min-width:1151px){
+ .shell nav{width:clamp(214px,17.5vw,272px)}
+ .shell aside{width:clamp(300px,23vw,380px)}
+ .journey main:has(.modebar) .title{padding-right:0}
+ .journey main:has(.modebar){display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(0,1fr) auto;align-content:start}
+ .journey main:has(.modebar)>*{grid-column:1/-1}
+ .journey main:has(.modebar) .title{grid-column:1;grid-row:2}
+ .journey main:has(.modebar) .modebar{grid-column:2;grid-row:2;align-self:center;margin:6px 24px 6px 4px}
+ .journey main:has(.modebar):not(:has(.start-body)){grid-template-rows:0 auto auto auto}
+ .journey main:has(.modebar):has(.start-body){grid-template-rows:auto auto minmax(460px,1fr) auto}
+ .journey main:has(.modebar):has(.spatial){grid-template-rows:auto auto minmax(615px,1fr) auto}
+ .journey main:has(.modebar):not(:has(.start-body)):has(.spatial){grid-template-rows:0 auto minmax(615px,1fr) auto}
+ .journey main:has(.modebar) :is(figure,.spatial){min-width:0}
+}
+@media(max-width:900px){
+ .crumb .desktop,.shell .search kbd{display:none}
+ .shell .search{padding:6px;width:40px;justify-content:center;flex:none}
+ .shell .search span{display:none}
+ .shell header{padding:0 8px;gap:6px;height:58px}
+ .shell header button,.shell .research-actions button{min-height:40px;padding:6px}
+ .brand{font-size:22px;margin-right:auto}
+ .brand svg{width:26px;height:26px}
+ .shell .research-actions{font-size:13px;gap:2px}
+ .shell .open .close{position:sticky;top:0;background:#ebf4f0;border-radius:7px;min-height:40px;z-index:1}
+ .shell .journey main footer{position:static}
+ .shell .journey main>figure:not(.micro){min-height:clamp(425px,56vh,660px)}
+ .shell #show-context{border-radius:8px;background:white;border:1px solid #bed1c9;font-size:13px;padding-inline:8px;min-height:42px}
+}
+@media(max-width:640px){
+ .shell .research-actions button svg,.brand svg{display:none}
+ .shell .research-actions button{font-size:12px;padding-inline:5px}
+ .shell .ruler a{font-size:11px}
+ .shell header{gap:3px;padding:0 4px}
+ .brand{font-size:21px}
+ .shell .flightbar{padding:5px;font-size:12px}
+ .shell .flightbar button{min-height:36px}
+ .shell .toolbar>span{font-size:12px}
+ .shell .modebar{margin-inline:3%;flex-wrap:nowrap}
+ .modebar button{font-size:12px;padding:6px 8px}
+ .journey .title{padding-block:12px}
+ .shell .start-body span{font-size:12px}
+ .shell .trail a+a:before{margin-inline:9px}
+ .shell .graph a{font-size:12px}
+ .graph a[href="#tbc1d4"]{font-size:11px}
+ .shell .research{padding-inline:12px}
+ .targets iframe,.spatial iframe,.molecule iframe{max-width:100%}
+}
+@media(max-width:365px){
+ .shell .brand{font-size:18px}
+ .shell .research-actions button{padding-inline:3px}
+ .shell .units{font-size:10px}
+ .shell .inspect{gap:4px}
+ .shell .graph a{font-size:10px}
+ .modebar svg{display:none}
+ .shell .graph a[href="#tbc1d4"]{font-size:10px}
+}
+@media(forced-colors:active){
+ .shell [aria-current],.shell [aria-pressed=true],.graph [data-lit=true]{outline:2px solid Highlight;outline-offset:-3px}
+ .graph a{border:1px solid ButtonText}
+}
