@@ -6,7 +6,7 @@
 
 Each target has a body location, a 3D teaching cutaway, basal and stimulated states, a scrubber, a comparison and references. The tissue links maintain the current scale and open the new cell at baseline. The torso selection can be isolated. All six records are in search and the graph. The pre-existing muscle cascade and core pancreas journey remain separate.
 
-Cloud Chromium confirmed all three cellular endpoints, a stable surface transporter count for liver and increased surface GLUT4 for muscle and fat. The release tests cover desktop and phone widths, organ selection, animation, reduced motion and no-WebGL descriptions. See Actions on this revision for outcomes. These are qualitative diagrams, pending independent scientific and physical-device review. Phase 7 awaits approval.
+Cloud Chromium confirmed all three cellular endpoints, a stable surface transporter count for liver and increased surface GLUT4 for muscle and fat. On a single-vCPU cloud Chromium session, navigating from adipose location to its cell initially exceeded a 12-second interaction timeout. After combining duplicate render requests and jumping directly to the requested tissue on first paint, a repeat trial navigated in 128 ms with the cell ready after 3.18 s. This single preview is not a device benchmark. The release tests cover desktop and phone widths, organ selection, animation, reduced motion and no-WebGL descriptions. See Actions on this revision for outcomes. These are qualitative diagrams, pending independent scientific and physical-device review. Phase 7 awaits approval.
 
 ## Phase 5 · 27 December 2026
 

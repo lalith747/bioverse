@@ -22,8 +22,8 @@ jobs:
       - name: Check release and measure public atlas
         run: |
           for i in {1..42}; do
-            if curl -fsS "https://bioverse-inky.vercel.app/milestone.txt?attempt=$i" | grep -qx 'phase6a'; then break; fi
+            if curl -fsS "https://bioverse-inky.vercel.app/milestone.txt?attempt=$i" | grep -qx 'phase6b'; then break; fi
             sleep 5
           done
-          curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx 'phase6a'
+          curl -fsS https://bioverse-inky.vercel.app/milestone.txt | grep -qx 'phase6b'
           node scripts/review.mjs

@@ -23,7 +23,12 @@ function add(key,obj,pick=true){
  if(pick)hits.push(obj);
  items.get(key)?.objects.push(obj);return obj;
 }
-function draw(){renderer.render(scene,camera)}
+// Loading and OrbitControls can request several paints in the same frame.
+let pending=0,starting=true;
+function draw(){
+ if(starting||pending)return;
+ pending=requestAnimationFrame(()=>{pending=0;renderer.render(scene,camera)});
+}
 let frame=0,active="",hover="",ready=false;
 const home=body?[v(0,37,0),v(.08,.01,1),660]:target?[v(0,.35,0),id==="fibre"?v(.44,.23,1):v(.07,.07,1),12.7]:cell?[v(),v(.1,.16,1),11.7]:[v(9,-10,3),v(.04,.19,1),175];
 function reduced(){
@@ -52,11 +57,11 @@ function describe(title,text){
  const heading=document.createElement("strong");heading.textContent=title;
  $("info").replaceChildren(heading,document.createTextNode(text));
 }
-function focus(key){
+function focus(key,instant=false){
  const item=items.get(key);if(!item||!ready)return;
  if(item.input&&!item.input.checked)item.input.click();
  active=key;describe(item.name,item.note);item.action?.();
- fly(item.target,item.direction||home[1],item.span);paint();
+ fly(item.target,item.direction||home[1],item.span,instant);paint();
 }
 function register(key,name,color,note,target,span,toggle=false){
  const btn=document.createElement("button"),box=document.createElement("div");
@@ -75,8 +80,10 @@ function tool(title,value,fn){
  input.setAttribute("aria-label",title);input.oninput=()=>{fn(value===true?input.checked:+input.value);draw()};
  label.append(title,input);$("tools").append(label);return input;
 }
+let lastW=0,lastH=0;
 function resize(){
- const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+ const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||(lastW===w&&lastH===h))return;
+ lastW=w;lastH=h;
  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
  if(!active)fly(...home,true);else draw();
 }
@@ -119,7 +126,7 @@ canvas.onpointerleave=()=>{hover="";$("tip").hidden=true;paint()};
 canvas.addEventListener("webglcontextlost",()=>{document.body.dataset.ready="failed";$("loading").hidden=false;$("loading").textContent="Graphics context lost. Use the description outside the viewer."});
 window.addEventListener("pagehide",e=>{
  if(e.persisted)return;
- cancelAnimationFrame(frame);observer.disconnect();controls.dispose();
+ cancelAnimationFrame(frame);cancelAnimationFrame(pending);observer.disconnect();controls.dispose();
  scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();if(o.isInstancedMesh)o.dispose()});
  renderer.dispose();renderer.forceContextLoss();
 });
@@ -131,8 +138,11 @@ function restore(){
  describe(...(target?["Cell cutaway","Choose a structure to focus. Use the response controls above to see the effects of insulin."]:cell?["Inside a beta cell","Teaching model. Select an organelle to focus. Checkboxes control visibility. Shapes, counts and sizes are illustrative."]:body?["Human torso","Front view · the person’s right is on your left. Select a tissue to zoom. The gold fat patch is illustrative."]:["Pancreas and ducts","Move Cutaway to expose the duct tree. Region boundaries are approximate. Gold islet markers are enlarged examples."]));
  fly(...home,true);paint();
 }
-$("reset").onclick=restore;resize();restore();ready=true;$("loading").hidden=true;document.body.dataset.ready="true";
+$("reset").onclick=restore;resize();restore();ready=true;
 const requested=new URLSearchParams(location.search).get("focus");
-if(body&&items.has(requested))focus(requested);
+if(body&&items.has(requested))focus(requested,true);
+starting=false;
+renderer.render(scene,camera);
+$("loading").hidden=true;document.body.dataset.ready="true";
 if(target)$("hint").textContent=id==="adipocyte"?"Blue · glucose    /    Coral · lipid release":"Blue · glucose    /    Gold · glycogen";
 if(target&&window.parent!==window)parent.postMessage("bioverse-ready",location.origin);
