@@ -56,6 +56,7 @@ export default function Network(){
   const fields=options.map(r=><option key={r.id} value={r.id}>{r.name} · {r.type}</option>);
   if(!ready)return <p role="status">Preparing the atlas…</p>;
   return <div className="network">
+    <title>{(map?"Insulin signalling map":"Knowledge graph")+" · BioVerse"}</title>
     <div className="net-header">
       <a className="net-title" href={map?"/#signal":"/#"+active}>← BioVerse</a>
       <div className="net-tabs">

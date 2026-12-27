@@ -277,7 +277,6 @@ export default function Explorer({sequence}:{sequence:string}){
   },[]);
   useEffect(()=>{
     if(!resolved)return;
-    document.title=byId.get(id)!.name+" · BioVerse";
     if(location.hash)document.querySelector<HTMLElement>("main h1")?.focus({preventScroll:true});
   },[id,resolved]);
   useEffect(()=>{
@@ -311,6 +310,7 @@ export default function Explorer({sequence}:{sequence:string}){
   const related=edges.filter(e=>e.from===id||e.to===id);
   const parent=({muscle:"body",liver:"body",adipose:"body",fibre:"muscle",hepatocyte:"liver",adipocyte:"adipose"} as Record<string,string>)[id]??(id==="signal"?"insulin":id==="1ir3"||id==="1irk"?"insr":stages.includes(id)?stages[stages.indexOf(id)-1]:"signal");
   return <div className="shell">
+    <title>{item.name+" · BioVerse"}</title>
     <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus()}}>Skip to atlas</a>
     <AtlasBar open={panel==="tree"} menu={()=>setPanel("tree")} research={openResearch} find={()=>setFinding(true)}/>
     <div className="crumb" role="navigation" aria-label="Atlas history">
