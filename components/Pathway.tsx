@@ -1,3 +1,4 @@
+import LinkArrow from "./LinkArrow";
 import {useEffect,useRef} from "react";
 import Cascade from "./Cascade";
 
@@ -70,14 +71,14 @@ export default function Pathway({selection,setSelection,tissue,setTissue}:{
   const edge=pathway[selection];
   const source=sources[edge.source];
   return <div className="pathway">
-    <div className="record-links"><a href="/network?map=pathway">Interactive pathway map ↗</a><a href="/network?path=1&focus=pancreas&to=glut4">Pancreas to GLUT4 ↗</a></div>
+    <div className="record-links"><a href="/network?map=pathway">Interactive pathway map <LinkArrow/></a><a href="/network?path=1&focus=pancreas&to=glut4">Pancreas to GLUT4 <LinkArrow/></a></div>
     <div className="record-links" aria-label="Insulin targets"><a href="#fibre">Muscle fibre</a><a href="#hepatocyte">Hepatocyte</a><a href="#adipocyte">Adipocyte</a></div>
     <Cascade onReaction={setSelection}/>
     <h2>Explore individual reactions</h2>
     <div className="switches">
       {(["Muscle","Adipose"] as const).map(key=><button key={key} aria-pressed={key===tissue} onClick={()=>setTissue(key)}>{key==="Muscle"?"Skeletal muscle":"Adipose tissue"}</button>)}
     </div>
-    <p>{tissues[tissue]} <a href={sources.tissues[1]} target="_blank" rel="noreferrer">Review ↗</a></p>
+    <p>{tissues[tissue]} <a href={sources.tissues[1]} target="_blank" rel="noreferrer">Review <LinkArrow/></a></p>
     <ReactionMap selection={selection} pick={setSelection}/>
     <small>Arrows show signal direction · Dashed lines show recruitment · IRS and AKT branches can operate in parallel</small>
     <div className="inspect">
@@ -90,7 +91,7 @@ export default function Pathway({selection,setSelection,tissue,setTissue}:{
     <section className="reaction" aria-live="polite">
       <strong><a href={"#"+edge.from}>{name(edge.from)}</a> {edge.kind.toLowerCase()} <a href={"#"+edge.to}>{name(edge.to)}</a></strong>
       <p>{edge.context}</p>
-      <a href={source[1]} target="_blank" rel="noreferrer">{source[0]} ↗</a>
+      <a href={source[1]} target="_blank" rel="noreferrer">{source[0]} <LinkArrow/></a>
     </section>
   </div>
 }

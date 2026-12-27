@@ -49,10 +49,16 @@ for(const width of [390,1440]){
     if(id==="signal")await page.locator(".graph canvas").first().waitFor();
     else await page.frameLocator("iframe").locator("body[data-ready=true]").waitFor();
     console.log("READY",width,id,Date.now()-start,"ms");
+    if(id==="signal")console.log("SIGNAL_BYTES",width,await page.evaluate(()=>performance.getEntriesByType("resource").reduce((sum,r)=>sum+r.encodedBodySize,0)));
     await audit(page,width+"-"+id);
   }
   console.log("UNRELATED_PLATE",width,loaded.length);
   assert.equal(loaded.length,0);
+  for(const route of ["network","network?map=pathway","#diabetes"]){
+    await page.goto(base+route);
+    await page.locator(route.startsWith("network")?"[data-node]":".cascade").first().waitFor();
+    await audit(page,width+"-"+route);
+  }
   await page.close();
 }
 const times={cold:[],warm:[]};

@@ -1,5 +1,13 @@
 # BioVerse | 24 December 2026
 
+## Phase 7 · 27 December 2026
+
+[Atlas](https://bioverse-inky.vercel.app/) · [Signalling](https://bioverse-inky.vercel.app/#signal) · [Network](https://bioverse-inky.vercel.app/network)
+
+The signalling overview now draws its small fixed edge set on canvas with native links for keyboard navigation. Search mounts on demand. The viewer releases its WebGL probe and respects reduced motion. Responsive controls, labelled SVG icons, keyboard focus and mobile panels share the atlas styling. No scientific images changed.
+
+Release checks include record headings and sources, seven viewport widths for anatomy, keyboard search and graph navigation, automated WCAG checks, production timing samples and three browser engines. Physical devices, human screen reader testing and independent scientific review remain separate checks.
+
 ## Phase 6 · 27 December 2026
 
 [Muscle fibre](https://bioverse-inky.vercel.app/#fibre) · [Hepatocyte](https://bioverse-inky.vercel.app/#hepatocyte) · [White adipocyte](https://bioverse-inky.vercel.app/#adipocyte)

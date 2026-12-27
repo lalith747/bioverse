@@ -1,3 +1,4 @@
+import LinkArrow from "./LinkArrow";
 import {useContext,useEffect,useRef,useState} from "react";
 import {gsap} from "gsap";
 import {MotionOff} from "./Journey";
@@ -16,7 +17,7 @@ function Spotlight({index}:{index:number}){
     <div className="switches">{actors.map(id=><button key={id} aria-pressed={choice===id} onClick={()=>choose(id)}>{byId.get(id)!.name}</button>)}</div>
     <p>{pdb?model==="1mso"?"1MSO · Mature insulin":"1IR3 · Active kinase domain only. The insulin binding site is outside this fragment.":"AlphaFold v6 · "+model+" · Predicted single chain"} · Gold highlights the selected molecule.</p>
     <iframe key={model} title={"3D spotlight · "+model} src={src}/>
-    <small><a href={pdb?"https://www.rcsb.org/structure/"+model:"https://alphafold.ebi.ac.uk/entry/"+model} target="_blank" rel="noreferrer">{pdb?"RCSB PDB":"AlphaFold DB · Google DeepMind & EMBL-EBI"} ↗</a>{!pdb&&<> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></>} · <a href={src} target="_blank" rel="noreferrer">Full view ↗</a></small>
+    <small><a href={pdb?"https://www.rcsb.org/structure/"+model:"https://alphafold.ebi.ac.uk/entry/"+model} target="_blank" rel="noreferrer">{pdb?"RCSB PDB":"AlphaFold DB · Google DeepMind & EMBL-EBI"} <LinkArrow/></a>{!pdb&&<> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></>} · <a href={src} target="_blank" rel="noreferrer">Full view <LinkArrow/></a></small>
   </div>
 }
 export default function Cascade({comparison=false,onReaction}:{comparison?:boolean;onReaction?:(v:number)=>void}){
@@ -77,14 +78,14 @@ export default function Cascade({comparison=false,onReaction}:{comparison?:boole
     </div>
     <div className="cascade-links">
       {step.actors.map(id=><a key={id} href={"#"+id}>{byId.get(id)!.name}</a>)}
-      <a href={source[1]} target="_blank" rel="noreferrer">Step evidence ↗</a>
+      <a href={source[1]} target="_blank" rel="noreferrer">Step evidence <LinkArrow/></a>
       <button aria-expanded={show} onClick={()=>{play(false);toggle(!show)}}>{show?"Hide 3D":"Inspect in 3D"}</button>
     </div>
     {show&&<Spotlight key={index} index={index}/>}
     {pair&&<div className="case-note">
       <strong>Possible differences in type 2 diabetes</strong>
-      <p>[1] <a href={sources.muscleIRS[1]} target="_blank" rel="noreferrer">IRS1 and PI3K signalling ↗</a> · [2] <a href={sources.muscleGLUT[1]} target="_blank" rel="noreferrer">GLUT4 delivery ↗</a></p>
-      <p>The same insulin input is shown on both sides. Defects vary and <a href={sources.variableAKT[1]} target="_blank" rel="noreferrer">AKT activity may be preserved ↗</a>. Icon counts and timing are illustrative. Insulin resistance can precede diabetes.</p>
+      <p>[1] <a href={sources.muscleIRS[1]} target="_blank" rel="noreferrer">IRS1 and PI3K signalling <LinkArrow/></a> · [2] <a href={sources.muscleGLUT[1]} target="_blank" rel="noreferrer">GLUT4 delivery <LinkArrow/></a></p>
+      <p>The same insulin input is shown on both sides. Defects vary and <a href={sources.variableAKT[1]} target="_blank" rel="noreferrer">AKT activity may be preserved <LinkArrow/></a>. Icon counts and timing are illustrative. Insulin resistance can precede diabetes.</p>
     </div>}
     <small>Gold marks the current step or its cargo · P = phosphate · Paired bars = GLUT4 · Hexagons = glucose{still?" · Motion off, static steps":""}</small>
   </section>

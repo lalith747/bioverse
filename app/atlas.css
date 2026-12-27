@@ -79,17 +79,13 @@ figure .plate-note{line-height:1.5;padding-left:12px;border-left:3px solid #4796
 @media(min-width:1151px){
  .shell nav{width:clamp(214px,17.5vw,272px)}
  .shell aside{width:clamp(300px,23vw,380px)}
- .journey main:has(.modebar) .title{padding-right:0}
- .journey main:has(.modebar){display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(0,1fr) auto;align-content:start}
- .journey main:has(.modebar)>*{grid-column:1/-1}
- .journey main:has(.modebar) .title{grid-column:1;grid-row:2}
- .journey main:has(.modebar) .modebar{grid-column:2;grid-row:2;align-self:center;margin:6px 24px 6px 4px}
- .journey main:has(.modebar):not(:has(.start-body)){grid-template-rows:0 auto auto auto}
- .journey main:has(.modebar):has(.start-body){grid-template-rows:auto auto minmax(460px,1fr) auto}
- .journey main:has(.modebar):has(.spatial){grid-template-rows:auto auto minmax(615px,1fr) auto}
- .journey main:has(.modebar):not(:has(.start-body)):has(.spatial){grid-template-rows:0 auto minmax(615px,1fr) auto}
- .journey main:has(.modebar) :is(figure,.spatial){min-width:0}
+ .atlas-heading:has(.modebar){display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .atlas-heading:has(.modebar) .title{padding-right:0}
+ .atlas-heading .modebar{align-self:center;margin:8px 4% 8px 0;flex-shrink:0}
+ .journey main>figure{flex:1 0 460px}
+ .journey main>.spatial{flex-shrink:0}
 }
+.atlas-heading{flex:none}
 @media(max-width:900px){
  .crumb .desktop,.shell .search kbd{display:none}
  .shell .search{padding:6px;width:40px;justify-content:center;flex:none}
