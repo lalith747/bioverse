@@ -55,12 +55,12 @@ export default function Target({id}:{id:string}){
     </div>:<div className="target-intro"><p>{tissue.location}</p><a href={"#"+tissue.cell}>Explore the insulin response →</a></div>}
     <iframe ref={frame} title={"Interactive 3D "+(cell?tissue.label:tissue.name)} allowFullScreen
       src={cell?"/space.html?scene="+id:"/space.html?scene=body&focus="+tissue.focus}/>
-    <small>{cell?"Schematic cutaway · Illustrative timing and counts · Slider shows progress, not a dose.":"Adapted BodyParts3D meshes · Illustrative fat layer · "} {!cell&&<a href={sources.bp[1]} target="_blank" rel="noreferrer">© Database Center for Life Science <LinkArrow/></a>} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+    <small>{cell?"Schematic cutaway · Illustrative timing and counts · Slider shows progress, not a dose.":"Adapted BodyParts3D meshes · Illustrative fat layer · "} {!cell&&<a href={sources.bp[1]} target="_blank" rel="noreferrer"><LinkArrow label="© Database Center for Life Science"/></a>} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
     <div className="target-summary">
       <h2>How insulin changes {tissue.process.toLowerCase()}</h2>
       <strong>{tissue.effect} · {tissue.storage}</strong>
       <p>{cell?tissue.detail:tissue.response}</p>
-      <a href={ref[1]} target="_blank" rel="noreferrer">{ref[0]} <LinkArrow/></a>
+      <a href={ref[1]} target="_blank" rel="noreferrer"><LinkArrow label={ref[0]}/></a>
     </div>
     <div className="record-links">
       {tissue.id!=="liver"&&<a href="#glut4">GLUT4 protein →</a>}

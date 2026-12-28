@@ -29,12 +29,12 @@ function Papers({item,save,busy,saved}:{item:Entity;save:(entry:Entry)=>void;bus
       <label><input type="checkbox" checked={open} onChange={e=>setOpen(e.target.checked)}/> Open access only</label>
     </form>
     <p role="status">{error||(!results?"Searching Europe PMC…":results.papers.length?"Europe PMC · "+results.retrieved.slice(0,10)+" · Sorted by relevance":"No matching papers. Try fewer keywords.")}</p>
-    <a target="_blank" rel="noreferrer" href={"https://pubmed.ncbi.nlm.nih.gov/?term="+encodeURIComponent(request.term)}>Search PubMed <LinkArrow/></a>
+    <a target="_blank" rel="noreferrer" href={"https://pubmed.ncbi.nlm.nih.gov/?term="+encodeURIComponent(request.term)}><LinkArrow label="Search PubMed"/></a>
     {results?.papers.map(p=>{
       const id="pmid:"+p.pmid;
       const citation=[p.authors,p.journal,p.date,"PMID "+p.pmid,p.doi].filter(Boolean).join(" · ");
       return <section className="paper" key={id}>
-        <a href={hrefOf(id)} target="_blank" rel="noreferrer">{p.title} <LinkArrow/></a>
+        <a href={hrefOf(id)} target="_blank" rel="noreferrer"><LinkArrow label={p.title}/></a>
         <p>{p.authors}</p><small>{[p.journal,p.date,"PMID "+p.pmid,p.doi].filter(Boolean).join(" · ")}</small>
         {p.abstract&&<details><summary>Abstract · {p.license.toUpperCase()}</summary><p>{p.abstract}</p></details>}
         <button disabled={busy||saved.has(id)} onClick={()=>save({id,title:p.title,type:"Publication",note:"",citation:citation.slice(0,4000)})}>{saved.has(id)?"Saved":"Save paper"}</button>

@@ -12,7 +12,7 @@ function EdgeInfo({edge}:{edge:Edge}){
   return <div className="net-fact">
     <strong>{nameOf(edge.from)} {relation(edge)} {nameOf(edge.to)}</strong>
     <p>{edge.context}</p>
-    <a href={ref[1]} target="_blank" rel="noreferrer">{ref[0]} <LinkArrow/></a>
+    <a href={ref[1]} target="_blank" rel="noreferrer"><LinkArrow label={ref[0]}/></a>
   </div>
 }
 export default function Network(){
@@ -96,7 +96,7 @@ export default function Network(){
           <div className="net-head"><h2>Path</h2><button onClick={()=>{show(false);aim({id:active,zoom:false})}}>Clear path</button></div>
           <strong role="status">{!path?"No route following these arrows. Try Fewest links.":path.links.length===0?"Start and end are the same record.":path.links.length+" links · "+nameOf(from)+" to "+nameOf(to)}</strong>
           <p>{mode==="guided"?"Prefers specific biological links over association and shared pathway membership. ":mode==="directed"?"Only follows stored arrows. ":"Includes associations and shared pathway membership. "}Arrows show recorded relationships. A path alone does not establish causation.</p>
-          {path&&<><a href={"/network?path=1&focus="+from+"&to="+to+"&mode="+mode}>Permalink to path <LinkArrow/></a>
+          {path&&<><a href={"/network?path=1&focus="+from+"&to="+to+"&mode="+mode}><LinkArrow label="Permalink to path"/></a>
             <ol>{path.nodes.map((id,i)=>{
               const link=path.links[i];
               return <li key={id}>
@@ -122,7 +122,7 @@ export default function Network(){
           <small><i style={{background:colours[item.type]}}/>{item.type}</small>
           <h2>{item.name}</h2><p>{item.summary}</p>
           <div className="net-actions"><a href={"/#"+active}>Open record →</a>
-            {url&&<a href={url}>{url.includes("af=")?"3D prediction":"3D view"} <LinkArrow/></a>}
+            {url&&<a href={url}><LinkArrow label={url.includes("af=")?"3D prediction":"3D view"}/></a>}
             {active==="signal"&&<a href="/network?map=pathway">Pathway map →</a>}
             {active==="pi3k"&&<><a href="/viewer.html?af=P27986">p85α prediction</a><a href="/viewer.html?af=P42336">p110α prediction</a></>}
           </div>

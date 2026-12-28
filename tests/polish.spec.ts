@@ -59,3 +59,25 @@ test("Keyboard access to signalling nodes",async({page})=>{
   await page.locator('.graph a[href="#glut4"]').press("Enter");
   await expect(page.locator("main h1")).toContainText(/GLUT4/i);
 });
+
+test("Link arrows stay beside their labels on narrow and wide screens",async({page})=>{
+  await page.goto(base+"#signal");
+  await expect(page.getByRole("link",{name:"Interactive pathway map",exact:true})).toBeVisible();
+  for(const width of [320,390,1024,1440]){
+    await page.setViewportSize({width,height:850});
+    const arrows=page.locator("a .link-ending svg:visible");
+    expect(await arrows.count()).toBeGreaterThanOrEqual(2);
+    const detached=await arrows.evaluateAll(nodes=>nodes.filter(svg=>{
+      const word=document.createRange();
+      word.selectNodeContents(svg.previousSibling!);
+      const label=word.getBoundingClientRect();
+      const icon=svg.getBoundingClientRect();
+      const gap=icon.left-label.right;
+      const center=icon.top+icon.height/2;
+      return gap<1 || gap>7 || center<label.top || center>label.bottom ||
+        svg.getAttribute("aria-hidden")!=="true";
+    }).map(svg=>svg.closest("a")?.textContent));
+    expect(detached,"Arrow spacing at "+width).toEqual([]);
+    expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);
+  }
+});

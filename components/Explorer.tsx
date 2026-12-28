@@ -73,16 +73,16 @@ function Plate({id}:{id:PlateId}){
       <button aria-label="Zoom in" disabled={zoom>=300} onClick={()=>setZoom(zoom+25)}>+</button>
     </div>
     <div className="frame" ref={frame} tabIndex={0} role="region" aria-label="Scrollable atlas image">
-      {failed?<p>Image unavailable. <a href={plate.source}>Open original <LinkArrow/></a></p>:<img {...imageProps} draggable={false} onError={()=>preview?setOriginal(true):setFailed(true)} style={{width:zoom+"%",height:zoom+"%"}}/>}
+      {failed?<p>Image unavailable. <a href={plate.source}><LinkArrow label="Open original"/></a></p>:<img {...imageProps} draggable={false} onError={()=>preview?setOriginal(true):setFailed(true)} style={{width:zoom+"%",height:zoom+"%"}}/>}
     </div>
-    <figcaption><a href={plate.source} target="_blank" rel="noreferrer">{plate.credit} <LinkArrow/></a> · {id==="body"?<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>:<a href={"https://creativecommons.org/licenses/"+(id==="pancreas"?"by":"by-sa")+"/3.0/"} target="_blank" rel="noreferrer">{id==="pancreas"?"CC BY 3.0":"CC BY-SA 3.0"}</a>}</figcaption>
+    <figcaption><a href={plate.source} target="_blank" rel="noreferrer"><LinkArrow label={plate.credit}/></a> · {id==="body"?<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>:<a href={"https://creativecommons.org/licenses/"+(id==="pancreas"?"by":"by-sa")+"/3.0/"} target="_blank" rel="noreferrer">{id==="pancreas"?"CC BY 3.0":"CC BY-SA 3.0"}</a>}</figcaption>
     {id==="islet"&&<div className="markers">
       <button aria-pressed={marker==="beta"} onClick={()=>setMarker("beta")}>Blue · Insulin</button>
       <button aria-pressed={marker==="alpha"} onClick={()=>setMarker("alpha")}>Red · Glucagon</button>
     </div>}
     <div className="plate-note" aria-live="polite">
       {marker==="beta"?<>Blue staining marks insulin in beta cells. They release insulin as glucose rises. <a href="#beta">Explore secretion →</a></>:
-       marker==="alpha"?<>Red staining marks glucagon in alpha cells. Glucagon helps raise circulating glucose by acting on the liver. <a href="https://openstax.org/books/anatomy-and-physiology/pages/17-9-the-endocrine-pancreas" target="_blank" rel="noreferrer">OpenStax <LinkArrow/></a></>:plate.note}
+       marker==="alpha"?<>Red staining marks glucagon in alpha cells. Glucagon helps raise circulating glucose by acting on the liver. <a href="https://openstax.org/books/anatomy-and-physiology/pages/17-9-the-endocrine-pancreas" target="_blank" rel="noreferrer"><LinkArrow label="OpenStax"/></a></>:plate.note}
     </div>
   </figure>
 }
@@ -91,10 +91,10 @@ function Microscopy(){
   const [failed,setFailed]=useState(false);
   return <figure className="micro">
     <div className="toolbar"><span>Human pancreas · Electron microscopy</span><button aria-pressed={full} onClick={()=>setFull(!full)}>{full?"β cell detail":"Full figure"}</button></div>
-    {failed?<a href={sources.nanotomy[1]}>Open figure in the paper <LinkArrow/></a>:full?
+    {failed?<a href={sources.nanotomy[1]}><LinkArrow label="Open figure in the paper"/></a>:full?
       <div className="frame"><img src="/assets/human-em.png" alt="Figure 1 shows human pancreatic islets, secretory cells and granules at progressively higher magnification." style={{width:"100%",height:"100%"}}/></div>:
       <div className="micro-detail"><img src="/assets/human-em.png" onError={()=>setFailed(true)} alt="Electron micrograph of the human beta cell from figure 1c, showing secretory granules with dense centres and lighter halos."/></div>}
-    <figcaption><a href={sources.nanotomy[1]} target="_blank" rel="noreferrer">de Boer et al. · Nature Communications (2020) <LinkArrow/></a> · {full?"Fig. 1":"Fig. 1c · β panel detail"} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
+    <figcaption><a href={sources.nanotomy[1]} target="_blank" rel="noreferrer"><LinkArrow label="de Boer et al. · Nature Communications (2020)"/></a> · {full?"Fig. 1":"Fig. 1c · β panel detail"} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
     <div className="plate-note">Look for the dense centres of the granules and the lighter space around them. Compare the β column with the other cell types in the full figure.</div>
   </figure>
 }
@@ -122,8 +122,8 @@ function SpatialView({id}:{id:string}){
   const cell=id==="beta";
   return <section className="spatial">
     <iframe title={cell?"3D beta cell":id==="body"?"3D human torso":"3D pancreas"} src={"/space.html?scene="+id} allowFullScreen/>
-    <small>{cell?<>BioVerse · 3D teaching model · CC BY 4.0 · <a href={sources.biogenesis[1]} target="_blank" rel="noreferrer">Granule biology <LinkArrow/></a> · <a href="#granule">Human microscopy →</a></>:<>
-      <a href={sources.bp[1]} target="_blank" rel="noreferrer">BodyParts3D, © The Database Center for Life Science <LinkArrow/></a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Adapted meshes · {id==="body"?"Illustrative fat layer":"Illustrative regions and enlarged islets"}
+    <small>{cell?<>BioVerse · 3D teaching model · CC BY 4.0 · <a href={sources.biogenesis[1]} target="_blank" rel="noreferrer"><LinkArrow label="Granule biology"/></a> · <a href="#granule">Human microscopy →</a></>:<>
+      <a href={sources.bp[1]} target="_blank" rel="noreferrer"><LinkArrow label="BodyParts3D, © The Database Center for Life Science"/></a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Adapted meshes · {id==="body"?"Illustrative fat layer":"Illustrative regions and enlarged islets"}
     </>}</small>
   </section>
 }
@@ -134,7 +134,7 @@ function Prediction({accession}:{accession:string}){
     {show&&<>
       <p>Predicted single chain · {accession==="P01308"?"Full precursor, including the signal peptide and C-peptide. ":""}Local confidence does not establish domain orientation or an active state.</p>
       <iframe title={"Predicted "+accession} src={"/viewer.html?af="+accession}/>
-      <small><a href={"https://alphafold.ebi.ac.uk/entry/"+accession} target="_blank" rel="noreferrer">AlphaFold DB v6 <LinkArrow/></a> · Google DeepMind &amp; EMBL-EBI · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+      <small><a href={"https://alphafold.ebi.ac.uk/entry/"+accession} target="_blank" rel="noreferrer"><LinkArrow label="AlphaFold DB v6"/></a> · Google DeepMind &amp; EMBL-EBI · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
     </>}
   </div>
 }
@@ -145,7 +145,7 @@ function Workbench({id,code}:{id:string,code:string}){
     <div className="bench-tabs">
       <button aria-pressed={!compare} onClick={()=>setCompare(false)}>{code} · Atomic view</button>
       <button aria-pressed={compare} onClick={()=>setCompare(true)}>Compare 1IRK ↔ 1IR3</button>
-      <a href={compare?"/compare.html":"/viewer.html?id="+id} target="_blank" rel="noreferrer">Full view <LinkArrow/></a>
+      <a href={compare?"/compare.html":"/viewer.html?id="+id} target="_blank" rel="noreferrer"><LinkArrow label="Full view"/></a>
     </div>
     {compare?<><small>Insulin receptor kinase · Matched experimental backbones · 1IRK 2.10 Å / 1IR3 1.90 Å</small><iframe title="Receptor comparison" src="/compare.html"/></>:
     <iframe title={"Interactive "+code+" structure"} src={id==="1mso"?"/viewer.html":"/viewer.html?id="+id}/>}
@@ -173,8 +173,8 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
       <Workbench key={id} id={id} code={code}/>
       <small>Drag to rotate · Scroll or pinch to zoom · Shift-drag to pan</small>
       <div className="structure-meta">
-        <a href={"https://www.rcsb.org/structure/"+code} target="_blank" rel="noreferrer">RCSB PDB <LinkArrow/></a>
-        <a href={sources[item.refs[1]][1]} target="_blank" rel="noreferrer">Primary paper <LinkArrow/></a>
+        <a href={"https://www.rcsb.org/structure/"+code} target="_blank" rel="noreferrer"><LinkArrow label="RCSB PDB"/></a>
+        <a href={sources[item.refs[1]][1]} target="_blank" rel="noreferrer"><LinkArrow label="Primary paper"/></a>
         <a href={"/assets/"+id+".cif"} download>mmCIF ↓</a>
       </div>
     </section>
@@ -213,8 +213,8 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
     <p>{item.detail}</p>
     {protein&&<>
       <div className="identifiers">
-        <a href={sources[protein.gene][1]} target="_blank" rel="noreferrer">NCBI Gene · {protein.gene} <LinkArrow/></a>
-        <a href={sources[protein.accession][1]} target="_blank" rel="noreferrer">UniProt · {protein.accession} <LinkArrow/></a>
+        <a href={sources[protein.gene][1]} target="_blank" rel="noreferrer"><LinkArrow label={`NCBI Gene · ${protein.gene}`}/></a>
+        <a href={sources[protein.accession][1]} target="_blank" rel="noreferrer"><LinkArrow label={`UniProt · ${protein.accession}`}/></a>
       </div>
       {!isGene&&<details className="sequence">
         <summary>Canonical sequence · {protein.sequence.length} amino acids</summary>
@@ -225,7 +225,7 @@ function Visual({item,sequence}:{item:Entity,sequence:string}){
     <h3>{isGene?"Encoded protein in the pathway":"Pathway connections"}</h3>
     {links.map(edge=><div className="connection" key={edge.context}>
       <a href={"#"+(edge.from===product?edge.to:edge.from)}>{label(edge.from)} {edge.kind.toLowerCase().replaceAll("_"," ")} {label(edge.to)}</a>
-      <p>{edge.context} <a href={sources[edge.source][1]} target="_blank" rel="noreferrer">Evidence <LinkArrow/></a></p>
+      <p>{edge.context} <a href={sources[edge.source][1]} target="_blank" rel="noreferrer"><LinkArrow label="Evidence"/></a></p>
     </div>)}
   </article>
 }
@@ -345,14 +345,14 @@ export default function Explorer({sequence}:{sequence:string}){
         <button className="mobile close" onClick={()=>setPanel("")}>Close ×</button>
         <h3>Overview</h3><h2>{item.name}</h2><p>{item.summary}</p><p>{item.detail}</p>
         <section><h3>Evidence & sources</h3>
-          {item.refs.map(key=><a className="source" key={key} href={sources[key][1]} target="_blank" rel="noreferrer">{sources[key][0]} <LinkArrow/><small>{sources[key][2]}</small></a>)}
+          {item.refs.map(key=><a className="source" key={key} href={sources[key][1]} target="_blank" rel="noreferrer"><LinkArrow label={sources[key][0]}/><small>{sources[key][2]}</small></a>)}
           <small>{["muscle","fibre","liver","hepatocyte","adipose","adipocyte"].includes(id)?"Sources checked 27 Dec 2026":"Atlas reviewed 24 Dec 2026"}</small>
         </section>
         <section><h3>Connections</h3><a className="source" href={"/network?focus="+id}>Explore in graph →</a>{related.map(edge=>{
           const target=edge.from===id?edge.to:edge.from;
           return <details key={target}><summary>{label(target)}</summary>
             <p>{edge.context}</p><a href={"#"+target}>Explore {label(target)} →</a>
-            <a className="source" href={sources[edge.source][1]} target="_blank" rel="noreferrer">{sources[edge.source][0]} <LinkArrow/></a>
+            <a className="source" href={sources[edge.source][1]} target="_blank" rel="noreferrer"><LinkArrow label={sources[edge.source][0]}/></a>
           </details>
         })}</section>
       </aside>
